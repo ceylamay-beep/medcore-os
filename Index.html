@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>MedCore OS - Grupo Osuna Sepúlveda</title>
+  <style>
+    :root {
+      --primary: #0f2942;
+      --teal: #006874;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .network-bar {
+      background: #059669; color: #fff; padding: 6px 24px;
+      font-size: 0.82rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .network-bar.offline { background: #d97706; }
+    .network-bar.pending-sync { background: #b45309; }
+    .btn-sync {
+      background: #fff; color: #0f2942; border: none;
+      padding: 4px 12px; border-radius: 999px; font-weight: 700;
+      font-size: 0.78rem; cursor: pointer;
+    }
+
+    .inventory-alert-bar {
+      background: #fef3c7; border-bottom: 1px solid #f59e0b; color: #92400e;
+      padding: 7px 24px; font-size: 0.82rem; font-weight: 600;
+      display: none; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .inventory-alert-bar.show { display: flex; }
+
+    #login-screen {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #0f2942 0%, #006874 100%);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 5000; padding: 16px;
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 420px;
+      border-radius: 14px; padding: 28px 26px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center;
+    }
+    .login-title { font-size: 1.35rem; font-weight: 800; color: var(--primary); margin: 0 0 4px 0; }
+    .login-sub { font-size: 0.85rem; color: #64748b; margin-bottom: 18px; }
+    .pin-input { font-size: 1.5rem; letter-spacing: 8px; text-align: center; font-weight: 800; padding: 10px; margin-top: 4px; }
+    .login-error {
+      background: #fee2e2; color: var(--danger); padding: 10px 12px;
+      border-radius: 6px; font-size: 0.85rem; font-weight: 600;
+      margin-top: 12px; display: none; text-align: left;
+    }
+
+    .topbar {
+      background: var(--primary); color: #fff; padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-size: 1.15rem; font-weight: 700; display: flex; flex-direction: column; }
+    .brand-sub { font-size: 0.78rem; color: #93c5fd; font-weight: 500; }
+    .user-badge {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.12); padding: 6px 14px;
+      border-radius: 8px; font-size: 0.88rem;
+    }
+    .rol-tag { background: #006874; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+    .btn-logout { background: rgba(220,38,38,0.85); color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+
+    .nav-tabs {
+      background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; padding: 0 24px; gap: 6px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 13px 15px; border: none; background: none;
+      font-weight: 600; color: #64748b; cursor: pointer;
+      border-bottom: 3px solid transparent; font-size: 0.9rem; white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+    .badge-count { background: var(--danger); color: #fff; border-radius: 999px; padding: 2px 7px; font-size: 0.75rem; margin-left: 5px; }
+
+    .container { max-width: 1220px; margin: 20px auto; padding: 0 16px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .allergy-banner {
+      background: var(--danger); color: #fff; padding: 12px 18px;
+      border-radius: 8px; font-weight: 700; margin-bottom: 16px;
+      display: none; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(220,38,38,0.25);
+    }
+    .allergy-banner.show { display: flex; }
+
+    .history-panel {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7;
+      border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; display: none;
+    }
+    .history-panel.show { display: block; }
+    .history-item { background: #fff; border: 1px solid #e0f2fe; border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 0.85rem; }
+
+    .card {
+      background: var(--card); border-radius: 10px; padding: 18px 20px;
+      margin-bottom: 18px; border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700; color: var(--primary);
+      margin: 0 0 14px 0; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+    .kpi-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; }
+    .kpi-label { font-size: 0.78rem; color: #64748b; font-weight: 600; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.92rem; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,104,116,0.12); }
+    input[readonly] { background: #f8fafc; font-weight: 600; color: var(--teal); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th { background: var(--teal); color: #fff; text-align: left; padding: 10px 11px; font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .btn {
+      padding: 9px 15px; border: none; border-radius: 6px; font-weight: 600;
+      cursor: pointer; font-size: 0.88rem; display: inline-flex;
+      align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: #00525c; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger-sm { background: #fee2e2; color: var(--danger); padding: 6px 10px; border-radius: 5px; border: none; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+    .btn-danger-sm:hover { background: #fecaca; }
+
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; display: inline-block; }
+    .pill-vigente { background: #dcfce7; color: #166534; }
+    .pill-precaucion { background: #fef3c7; color: #92400e; }
+    .pill-pronto { background: #fee2e2; color: #b91c1c; }
+    .pill-caducado { background: #991b1b; color: #fff; }
+    .pill-ab { background: #dbeafe; color: #1e40af; }
+    .pill-parcial { background: #fef3c7; color: #b45309; }
+
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(15,41,66,0.65);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; font-size: 1.1rem; font-weight: 600; gap: 12px; text-align: center; padding: 20px;
+    }
+    .hidden { display: none !important; }
+
+    #area-impresion { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #area-impresion, #area-impresion * { visibility: visible; }
+      #area-impresion { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
+      @page { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="loader-overlay">
+  <div id="loaderText">🔐 Conectando con Servidor Local MedCore OS...</div>
+  <button type="button" id="btnForzarDesbloqueo" class="btn-sync hidden" onclick="desbloquearConCacheSiExiste()">⚡ Continuar con Caché Local</button>
+</div>
+
+<div id="area-impresion"></div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div style="font-size:2.4rem; margin-bottom:6px;">🏥</div>
+    <h2 class="login-title" id="loginNombreClinica">MedCore OS - Grupo Osuna Sepúlveda</h2>
+    <p class="login-sub" id="loginSubtitulo">Cargando perfiles autorizados...</p>
+
+    <div style="text-align:left; margin-bottom:14px;">
+      <label for="loginUsuarioSelect">Selecciona tu Usuario / Perfil</label>
+      <select id="loginUsuarioSelect"></select>
+    </div>
+
+    <div style="text-align:left; margin-bottom:16px;">
+      <label for="loginPinInput">PIN de Acceso (4 dígitos)</label>
+      <input type="password" id="loginPinInput" class="pin-input" maxlength="6" inputmode="numeric" placeholder="••••" onkeyup="if(event.key==='Enter') ejecutarLogin()">
+    </div>
+
+    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:1rem;" onclick="ejecutarLogin()">🔐 Ingresar al Sistema</button>
+    <div id="loginErrorMsg" class="login-error"></div>
+  </div>
+</div>
+
+<div id="app-wrapper" class="hidden">
+  <div id="networkStatusBar" class="network-bar">
+    <span id="networkStatusText">🟢 Servidor Local LAN Activo</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="colaPendienteBadge" style="display:none;">📦 Pendientes en cola: 0</span>
+      <button type="button" id="btnSincronizarCola" class="btn-sync" style="display:none;" onclick="sincronizarColaLocal()">🔄 Sincronizar Ahora</button>
+    </div>
+  </div>
+
+  <div id="inventoryAlertBar" class="inventory-alert-bar">
+    <span id="inventoryAlertText">⚠️ Alertas de farmacia</span>
+    <button type="button" class="btn btn-outline" style="padding:3px 10px; font-size:0.76rem; border-color:#d97706; color:#92400e;" onclick="irALotesDesdeAlerta()">📦 Revisar Lotes</button>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span id="headerNombreClinica">🏥 MedCore OS - Grupo Osuna Sepúlveda</span>
+      <span class="brand-sub" id="headerSubtituloClinica">Gestión Clínica y Farmacia Integral</span>
+    </div>
+    <div class="user-badge">
+      <div>
+        <strong id="headerNombreUsuario">Usuario</strong>
+        <span id="headerRolTag" class="rol-tag">ROL</span>
+      </div>
+      <button type="button" class="btn-logout" onclick="cerrarSesion()">🔒 Cambiar Usuario / PIN</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" id="navTabsBar">
+    <button type="button" class="tab-btn" data-tab="consulta" onclick="cambiarTab('consulta', this)">🩺 Consulta Médica</button>
+    <button type="button" class="tab-btn" data-tab="pos" onclick="cambiarTab('pos', this)">💳 POS Caja <span id="badgeOrdenes" class="badge-count">0</span></button>
+    <button type="button" class="tab-btn" data-tab="agenda" onclick="cambiarTab('agenda', this)">📅 Agenda Citas</button>
+    <button type="button" class="tab-btn" data-tab="lotes" onclick="cambiarTab('lotes', this)">📦 Lotes (FEFO)</button>
+    <button type="button" class="tab-btn" data-tab="antibioticos" onclick="cambiarTab('antibioticos', this)">📋 Antibióticos</button>
+    <button type="button" class="tab-btn" data-tab="suive" onclick="cambiarTab('suive', this)">📊 Reporte SUIVE</button>
+    <button type="button" class="tab-btn" data-tab="config" onclick="cambiarTab('config', this)">⚙️ Configuración</button>
+  </nav>
+
+  <main class="container">
+    <section id="tab-consulta" class="tab-content">
+      <div id="bannerAlergias" class="allergy-banner">
+        <span>⚠️ ALERTA DE ALERGIAS: <span id="textoAlertaAlergias"></span></span>
+        <span style="font-size:0.82rem; opacity:0.9;">Verificar antes de prescribir</span>
+      </div>
+
+      <div id="bannerEdicionReceta" style="display:none; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 16px; border-radius:8px; margin-bottom:14px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:600;">
+        <span>✏️ Modo Edición Activo: modificando <strong id="textoIdRecetaEditando"></strong> (al guardar se actualizará directamente en POS Caja)</span>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="limpiarConsulta()">✕ Cancelar Edición</button>
+      </div>
+
+      <div id="panelHistorialPaciente" class="history-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#0369a1;">📂 Expediente Clínico Longitudinal — Visitas Previas (<span id="histTotalVisitas">0</span>)</strong>
+          <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="toggleDetalleHistorial()">Mostrar / Ocultar</button>
+        </div>
+        <div id="listaHistorialPaciente"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">
+          <span>Datos del Paciente y Antecedentes</span>
+          <span id="badgeMedicoConsulta" style="font-size:0.82rem; color:var(--teal);"></span>
+        </h3>
+        <div class="grid-3">
+          <div>
+            <label for="pacNombre">Paciente (Buscar existente o escribir nuevo)</label>
+            <input type="text" id="pacNombre" list="listaPacientes" placeholder="Nombre del paciente..." onchange="alSeleccionarPaciente()">
+            <datalist id="listaPacientes"></datalist>
+            <input type="hidden" id="pacId">
+          </div>
+          <div><label for="pacEdad">Edad (años)</label><input type="number" id="pacEdad" placeholder="Ej. 37"></div>
+          <div><label for="pacTelefono">Teléfono (WhatsApp)</label><input type="text" id="pacTelefono" placeholder="10 dígitos"></div>
+          <div><label for="pacAlergias">Alergias Conocidas</label><input type="text" id="pacAlergias" value="Ninguna conocida" oninput="evaluarBannerAlergias()"></div>
+          <div><label for="pacCronicos">Padecimientos Crónicos</label><input type="text" id="pacCronicos" value="Ninguno"></div>
+          <div><label for="pacDomicilio">Domicilio (Para expediente y Libro COFEPRIS)</label><input type="text" id="pacDomicilio" placeholder="Calle, número y colonia..."></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Signos Vitales y Somatometría</h3>
+        <div class="grid-4">
+          <div><label for="svPeso">Peso (kg)</label><input type="number" step="0.1" id="svPeso" oninput="calcularIMC()"></div>
+          <div><label for="svTalla">Talla (m)</label><input type="number" step="0.01" id="svTalla" placeholder="1.70" oninput="calcularIMC()"></div>
+          <div><label for="svImc">IMC (Auto)</label><input type="text" id="svImc" readonly placeholder="—"></div>
+          <div><label for="svTemp">Temp (°C)</label><input type="number" step="0.1" id="svTemp" placeholder="36.5"></div>
+          <div><label for="svTa">TA (mmHg)</label><input type="text" id="svTa" placeholder="120/80"></div>
+          <div><label for="svFc">FC (lpm)</label><input type="number" id="svFc" placeholder="72"></div>
+          <div><label for="svGlucosa">Glucosa / SatO2</label><input type="text" id="svGlucosa" placeholder="95 mg/dL o 98%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Diagnóstico (CIE-10 / SUIVE) y Nota Clínica Privada</h3>
+        <div class="grid-2">
+          <div>
+            <label for="diagnosticoCie">Diagnóstico Oficial (Suma automático al reporte SUIVE)</label>
+            <input type="text" id="diagnosticoCie" list="listaCie10" placeholder="Selecciona código CIE-10 o escribe diagnóstico...">
+            <datalist id="listaCie10"></datalist>
+          </div>
+          <div>
+            <label for="notaClinicaPrivada">🔒 Nota Clínica / Exploración Física / Evolución (Privada — NO se imprime en receta)</label>
+            <textarea id="notaClinicaPrivada" rows="2" placeholder="Motivo de consulta, hallazgos físicos, evolución..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Prescripción y Cálculo Automático de Cajas / Frascos</span>
+          <button type="button" class="btn btn-outline" onclick="agregarFilaReceta()">+ Agregar Medicamento</button>
+        </div>
+
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+            <span style="font-size:0.85rem; font-weight:700; color:#166534;">
+              🧪 Calculadora Rápida de Líquidos y Frascos (ml por toma → frascos)
+            </span>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:8px; align-items:end;">
+            <div style="grid-column: span 2;">
+              <label for="pedMedInput">Medicamento Líquido</label>
+              <input type="text" id="pedMedInput" list="listaCatalogoMeds" placeholder="Busca suspensión/jarabe..." oninput="calcularDosisPediatrica()">
+            </div>
+            <div>
+              <label for="pedDosisMl">Dosis (ml/toma)</label>
+              <input type="number" step="0.5" id="pedDosisMl" value="5" min="0.5" oninput="calcularDosisPediatrica()">
+            </div>
+            <div>
+              <label for="pedFreq">Frecuencia</label>
+              <select id="pedFreq" onchange="calcularDosisPediatrica()"></select>
+            </div>
+            <div>
+              <label for="pedDias">Días</label>
+              <input type="number" id="pedDias" value="7" min="1" oninput="calcularDosisPediatrica()">
+            </div>
+            <div>
+              <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:9px 8px;" onclick="agregarCalculadoPediatricaAReceta()">
+                + A Receta
+              </button>
+            </div>
+          </div>
+
+          <div id="pedResultadoTexto" style="font-size:0.82rem; color:#14532d; margin-top:8px; font-weight:600;">
+            Selecciona un medicamento líquido, indica los ml por toma y los días de tratamiento.
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26%;">Medicamento / Sustancia (Catálogo o Libre)</th>
+                <th style="width:18%;">Dosis / Unidad</th>
+                <th style="width:18%;">Frecuencia</th>
+                <th style="width:8%;">Días</th>
+                <th style="width:8%;">Cajas</th>
+                <th style="width:10%;">Stock</th>
+                <th style="width:12%;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyReceta"></tbody>
+          </table>
+        </div>
+        <datalist id="listaCatalogoMeds"></datalist>
+
+        <div style="margin-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <label style="margin:0;">📝 Indicaciones Generales, Cuidados, Dieta o Estudios Solicitados (Se imprimen en la receta)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="insertarIndicacionRapida('dieta')">+ Dieta blanda</button>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="insertarIndicacionRapida('herida')">+ Cuidados de herida</button>
+              <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="insertarIndicacionRapida('hidratacion')">+ Hidratación oral</button>
+            </div>
+          </div>
+          <textarea id="recetaIndicaciones" rows="3" placeholder="Ej. Abundantes líquidos, reposo relativo, control de temperatura por medios físicos..."></textarea>
+        </div>
+
+        <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="limpiarConsulta()">Limpiar</button>
+          <button type="button" class="btn btn-dark" onclick="imprimirRecetaMediaCarta()">🖨️ Imprimir / Guardar PDF</button>
+          <button type="button" class="btn btn-primary" id="btnGuardarConsultaPrincipal" onclick="guardarConsulta()">💾 Guardar Consulta y Enviar a Caja</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-pos" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>📋 Recetas en Caja (<span id="subtituloFiltroRecetas">Pendientes / No Surtidas</span>)</span>
+            <button type="button" id="btnToggleListaRecetas" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="toggleVisibilidadRecetasPOS()">
+              👁️ Ocultar Lista
+            </button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="buscadorRecetasPOS" placeholder="🔍 Buscar paciente, médico o folio..." style="width:220px; padding:5px 9px; font-size:0.82rem;" oninput="renderOrdenesPendientes()">
+            <select id="filtroEstatusRecetasPOS" style="width:auto; padding:5px 9px; font-size:0.8rem;" onchange="renderOrdenesPendientes()">
+              <option value="PENDIENTES" selected>⏳ Pendientes / No Surtidas</option>
+              <option value="SURTIDAS">✅ Surtidas (Historial)</option>
+              <option value="TODAS">📋 Ver Todas</option>
+            </select>
+            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;" onclick="recargarDatosDesdeServidor(false)">🔄 Actualizar</button>
+            <button type="button" class="btn-danger-sm" id="btnLimpiarTodasRecetas" style="display:none;" onclick="limpiarTodasRecetasNoSurtidas()">🧹 Limpiar No Surtidas</button>
+          </div>
+        </div>
+        <div id="contenedorOrdenesPendientes"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Punto de Venta y Farmacia (Tarifa por Médico + FEFO + Libro Antibióticos)</span>
+          <span id="posConsultaRef" style="font-size:0.85rem; color:var(--teal);">Venta Directa / Mostrador</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div><label for="posPaciente">Paciente / Cliente</label><input type="text" id="posPaciente" value="Público General"></div>
+          <div>
+            <label for="posBuscador">Agregar Producto o Servicio (SKU o Nombre)</label>
+            <input type="text" id="posBuscador" list="listaCatalogoCompleto" placeholder="Escanea o busca..." onchange="agregarItemPOSDesdeBuscador()">
+            <datalist id="listaCatalogoCompleto"></datalist>
+          </div>
+          <div>
+            <label for="posMetodoPago">Método de Pago</label>
+            <select id="posMetodoPago">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta Débito / Crédito</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:12px 14px; margin-bottom:14px;">
+          <div style="font-size:0.84rem; font-weight:700; color:#0369a1; margin-bottom:8px;">
+            🧮 Calculadora Rápida de Cajas / Frascos (Receta Externa / Mostrador)
+          </div>
+          <div style="display:grid; grid-template-columns: 2fr 1.2fr 1.2fr 0.6fr 0.7fr 1.1fr; gap:8px; align-items:end;">
+            <div>
+              <label for="posCalcMed">Medicamento</label>
+              <input type="text" id="posCalcMed" list="listaCatalogoMeds" placeholder="Busca medicamento..." oninput="alSeleccionarMedCalcPOS()">
+            </div>
+            <div>
+              <label for="posCalcDosis">Dosis / Unidad</label>
+              <div style="display:flex; gap:4px;">
+                <input type="number" step="0.5" id="posCalcDosis" value="1" min="0.5" style="width:60px;" oninput="calcularCajasPOS()">
+                <select id="posCalcUnidad" style="padding:9px 4px; font-size:0.82rem;" onchange="calcularCajasPOS()">
+                  <option value="tableta(s)">tableta(s)</option>
+                  <option value="cápsula(s)">cápsula(s)</option>
+                  <option value="ml">ml</option>
+                  <option value="gota(s)">gota(s)</option>
+                  <option value="ampolleta(s)">ampolleta(s)</option>
+                  <option value="disparo(s)">disparo(s)</option>
+                  <option value="aplicación(es)">aplicación(es)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="posCalcFreq">Frecuencia</label>
+              <select id="posCalcFreq" onchange="calcularCajasPOS()"></select>
+            </div>
+            <div>
+              <label for="posCalcDias">Días</label>
+              <input type="number" id="posCalcDias" value="5" min="1" oninput="calcularCajasPOS()">
+            </div>
+            <div>
+              <label for="posCalcCajas">Cajas Calc.</label>
+              <input type="number" id="posCalcCajas" value="1" min="1" readonly>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="agregarCalculadoAPOS()">+ Al Ticket</button>
+            </div>
+          </div>
+          <div id="posCalcDetalleTexto" style="font-size:0.78rem; color:#0f2942; margin-top:6px;"></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>Descripción</th><th>Tipo</th><th>Precio Unit.</th><th>Cantidad</th><th>Subtotal</th><th>Quitar</th></tr>
+          </thead>
+          <tbody id="tbodyPOS"></tbody>
+        </table>
+
+        <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#f8fafc; padding:14px; border-radius:8px;">
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+            <div><span style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Total a Cobrar</span><div id="posTotalTexto" style="font-size:1.5rem; font-weight:800; color:var(--primary);">$0.00</div></div>
+            <div><label for="posRecibido">Efectivo Recibido</label><input type="number" id="posRecibido" style="width:130px;" oninput="calcularCambioPOS()"></div>
+            <div><span style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Cambio</span><div id="posCambioTexto" style="font-size:1.2rem; font-weight:700; color:var(--success);">$0.00</div></div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="limpiarTicketPOS()">Limpiar Ticket</button>
+            <button type="button" class="btn btn-dark" onclick="imprimirTicketTermico()">🧾 Imprimir Ticket</button>
+            <button type="button" class="btn btn-success" onclick="cobrarVentaPOS()">✅ Confirmar Cobro y Descontar Stock</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Control de Efectivo y Movimientos de Caja (Hoy)</span>
+          <button type="button" class="btn btn-dark" style="padding:6px 12px; font-size:0.82rem;" onclick="ejecutarCierreTurno500()">
+            🔒 Cerrar Turno (Dejar $500 Fondo)
+          </button>
+        </div>
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="kpi-box"><div class="kpi-label">Fondo Inicial</div><div class="kpi-val" id="kpiFondo">$0.00</div></div>
+          <div class="kpi-box"><div class="kpi-label">Ventas Efectivo</div><div class="kpi-val" id="kpiEfectivo">$0.00</div></div>
+          <div class="kpi-box"><div class="kpi-label">Retiros / Gastos</div><div class="kpi-val" style="color:var(--danger);" id="kpiRetiros">$0.00</div></div>
+          <div class="kpi-box" style="background:#e0f2f4; border-color:var(--teal);"><div class="kpi-label">Efectivo Esperado en Cajón</div><div class="kpi-val" style="color:var(--teal);" id="kpiEsperado">$0.00</div></div>
+        </div>
+        <div class="grid-4">
+          <div>
+            <label for="movTipo">Tipo de Movimiento</label>
+            <select id="movTipo">
+              <option value="Fondo Inicial">Fondo Inicial</option>
+              <option value="Retiro Parcial">Retiro Parcial</option>
+              <option value="Gasto Menor">Gasto Menor</option>
+            </select>
+          </div>
+          <div><label for="movConcepto">Concepto</label><input type="text" id="movConcepto" placeholder="Ej. Apertura turno / Insumos"></div>
+          <div><label for="movMonto">Monto ($)</label><input type="number" id="movMonto" min="1"></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="guardarMovimientoCaja()">Registrar Movimiento</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🧾 Tickets Cobrados Hoy (<span id="countTicketsHoy">0</span>)</span>
+          <button type="button" id="btnToggleTicketsHoy" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="toggleTicketsHoy()">
+            👁️ Mostrar / Ocultar
+          </button>
+        </div>
+        <div id="contenedorTicketsHoy" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Folio</th><th>Hora</th><th>Paciente</th><th>Detalle</th><th>Pago</th><th>Total</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tbodyTicketsHoy"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-agenda" class="tab-content">
+      <div class="card">
+        <h3 class="card-title">Agendar Nueva Cita</h3>
+        <div class="grid-3">
+          <div><label for="citaPaciente">Paciente</label><input type="text" id="citaPaciente" list="listaPacientes" placeholder="Nombre del paciente..." onchange="autocompletarTelCita()"></div>
+          <div><label for="citaTelefono">Teléfono (WhatsApp 10 dígitos)</label><input type="text" id="citaTelefono" placeholder="10 dígitos"></div>
+          <div><label for="citaEspecialista">Especialista / Área</label><select id="citaEspecialista"></select></div>
+          <div><label for="citaFecha">Fecha</label><input type="date" id="citaFecha"></div>
+          <div><label for="citaHora">Hora</label><input type="time" id="citaHora" value="10:00"></div>
+          <div><label for="citaServicio">Servicio / Motivo</label><input type="text" id="citaServicio" placeholder="Ej. Consulta General"></div>
+        </div>
+        <div style="margin-top:12px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="agendarCita()">📅 Agendar Cita</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Citas Programadas y Recordatorios WhatsApp</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Fecha / Hora</th><th>Paciente</th><th>Especialista</th><th>Servicio</th><th>Estatus</th><th>Recordatorio</th></tr></thead>
+            <tbody id="tbodyAgenda"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-lotes" class="tab-content">
+      <div class="card">
+        <h3 class="card-title">Registrar Entrada de Lote (Compras)</h3>
+        <div class="grid-4">
+          <div><label for="loteProductoInput">Producto</label><input type="text" id="loteProductoInput" list="listaCatalogoMeds" placeholder="Selecciona medicamento..."></div>
+          <div><label for="loteNumero">Número de Lote</label><input type="text" id="loteNumero" placeholder="Ej. LT-902"></div>
+          <div><label for="loteCaducidad">Fecha Caducidad</label><input type="date" id="loteCaducidad"></div>
+          <div><label for="loteCantidad">Cajas Recibidas</label><input type="number" id="loteCantidad" min="1" value="10"></div>
+        </div>
+        <div style="margin-top:12px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="guardarNuevoLote()">+ Registrar Lote en Inventario</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Control de Lotes y Caducidades (Orden FEFO)</span>
+          <button type="button" class="btn btn-outline" style="padding:5px 11px; font-size:0.8rem;" onclick="recalcularStockDesdeLotesUI()">
+            🔄 Recalcular Stock desde Lotes Vigentes
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>ID Lote</th><th>SKU</th><th>Producto</th><th>Lote</th><th>Caducidad</th><th>Stock Rem.</th><th>Días Rest.</th><th>Estatus</th></tr></thead>
+            <tbody id="tbodyLotes"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-antibioticos" class="tab-content">
+      <div class="card">
+        <h3 class="card-title">Bitácora Oficial de Control de Antibióticos (COFEPRIS)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Fecha y Hora</th><th>Ticket</th><th>Medicamento</th><th>Lote Dispensado</th><th>Cant.</th><th>Médico Prescriptor</th><th>Cédula</th><th>Paciente</th><th>Domicilio</th></tr></thead>
+            <tbody id="tbodyAntibioticos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-suive" class="tab-content">
+      <div class="card">
+        <h3 class="card-title">Concentrado Epidemiológico Semanal (SUIVE-1 — Conteo Automático CIE-10)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Semana</th><th>Código CIE-10</th><th>Diagnóstico Oficial</th><th>Categoría SUIVE</th><th>Casos Registrados</th></tr></thead>
+            <tbody id="tbodySuive"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-config" class="tab-content">
+      <div class="card">
+        <h3 class="card-title">1. Identidad del Consultorio y Calibración de Receta Preimpresa</h3>
+        <div class="grid-3">
+          <div><label for="cfgNombreClinica">Nombre Comercial de la Clínica *</label><input type="text" id="cfgNombreClinica"></div>
+          <div><label for="cfgSlogan">Subtítulo / Especialidades</label><input type="text" id="cfgSlogan"></div>
+          <div><label for="cfgDireccion">Dirección Completa</label><input type="text" id="cfgDireccion"></div>
+          <div><label for="cfgTelefonos">Teléfonos de Citas</label><input type="text" id="cfgTelefonos"></div>
+          <div><label for="cfgCorreo">Correo de Contacto</label><input type="email" id="cfgCorreo"></div>
+          <div><label for="cfgMargenReceta">Margen Superior Receta Preimpresa (cm)</label><input type="number" step="0.1" id="cfgMargenReceta" value="2.2"></div>
+          <div><label for="cfgMargenLateralReceta">Márgenes Laterales Izq/Der (cm)</label><input type="number" step="0.1" id="cfgMargenLateralReceta" value="1.2"></div>
+          <div style="grid-column: span 2;">
+            <label for="cfgMembreteReceta">Bloque Centrado del Médico en Hoja Preimpresa</label>
+            <select id="cfgMembreteReceta">
+              <option value="SOLO_DR">SÍ — Centrar Nombre, Título, Instituto/Universidad y Cédula (Sin repetir datos de clínica)</option>
+              <option value="NO">NO — Ocultar datos del Médico (Ya vienen preimpresos en la hoja)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="guardarDatosClinica()">💾 Guardar Datos y Calibración de Receta</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">2. Catálogo de Medicamentos, Servicios y Terapias (Alta / Edición Rápida)</h3>
+        <div class="grid-4">
+          <div><label for="cfgProdSku">SKU / Código Barras *</label><input type="text" id="cfgProdSku" placeholder="Ej. 7501001001 o CONS-PED"></div>
+          <div>
+            <label for="cfgProdCat">Categoría</label>
+            <select id="cfgProdCat">
+              <option value="Medicamento">Medicamento</option>
+              <option value="Servicio">Servicio / Consulta</option>
+              <option value="Terapia">Terapia / Rehabilitación</option>
+              <option value="Curación">Material de Curación</option>
+            </select>
+          </div>
+          <div style="grid-column: span 2;"><label for="cfgProdNombre">Nombre / Sustancia Activa *</label><input type="text" id="cfgProdNombre" placeholder="Ej. Consulta Pediátrica / Amoxicilina"></div>
+          <div><label for="cfgProdPres">Presentación</label><input type="text" id="cfgProdPres" placeholder="Tabletas / Caja / Consulta"></div>
+          <div><label for="cfgProdUnid">Unidades por Caja</label><input type="number" id="cfgProdUnid" value="10" min="1"></div>
+          <div><label for="cfgProdPrecio">Precio Venta ($) *</label><input type="number" step="0.5" id="cfgProdPrecio" value="100" min="0"></div>
+          <div><label for="cfgProdStock">Stock Inicial</label><input type="number" id="cfgProdStock" value="10" min="0"></div>
+          <div><label for="cfgProdMin">Stock Mínimo Alerta</label><input type="number" id="cfgProdMin" value="5" min="0"></div>
+          <div>
+            <label for="cfgProdAb">¿Antibiótico (COFEPRIS)?</label>
+            <select id="cfgProdAb">
+              <option value="NO">NO</option>
+              <option value="SÍ">SÍ (Requiere Receta)</option>
+            </select>
+          </div>
+          <div style="grid-column: span 2; display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" style="width:100%; justify-content:center;" onclick="guardarProductoDesdeConfig()">+ Guardar / Actualizar en Catálogo</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; max-height:280px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>SKU</th><th>Categoría</th><th>Producto / Servicio</th><th>Unid/Caja</th><th>Precio</th><th>Stock</th><th>Antibiótico</th><th>Editar</th></tr>
+            </thead>
+            <tbody id="tbodyConfigCatalogo"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">3. Equipo de la Clínica (Datos centrados en receta y consulta asignada)</h3>
+        <div class="grid-3">
+          <div><label for="cfgUserNombre">Nombre Completo *</label><input type="text" id="cfgUserNombre" placeholder="Ej. Dr. Sergio Guzmán"></div>
+          <div><label for="cfgUserEsp">Título / Especialidad (Renglón 2 receta)</label><input type="text" id="cfgUserEsp" placeholder="Ej. Médico Pediatra / Médico Cirujano"></div>
+          <div><label for="cfgUserUniversidad">Instituto / Universidad (Renglón 3 receta)</label><input type="text" id="cfgUserUniversidad" placeholder="Ej. Universidad Autónoma de Nuevo León"></div>
+          <div><label for="cfgUserCedula">Cédula Profesional / Esp. (Renglón 4 receta)</label><input type="text" id="cfgUserCedula" placeholder="Ej. 1234567 | Esp. 8901234"></div>
+          <div>
+            <label for="cfgUserRol">Rol y Permisos en Sistema *</label>
+            <select id="cfgUserRol">
+              <option value="MEDICO">MEDICO (Consulta, Agenda y SUIVE)</option>
+              <option value="RECEPCION">RECEPCION (POS Caja, Agenda, Lotes y Antibióticos)</option>
+              <option value="TERAPEUTA">TERAPEUTA / MASAJISTA (Agenda, POS Caja y Lotes)</option>
+              <option value="MEDICO_ADMIN">MEDICO_ADMIN (Acceso Total + Configuración)</option>
+            </select>
+          </div>
+          <div><label for="cfgUserPin">PIN de Acceso (4 dígitos) *</label><input type="text" id="cfgUserPin" maxlength="4" placeholder="Ej. 2580"></div>
+          <div><label for="cfgUserSkuConsulta">SKU de Consulta por Defecto (Opcional)</label><input type="text" id="cfgUserSkuConsulta" placeholder="Ej. CONS-01 o CONS-PED"></div>
+          <div><label for="cfgUserCorreo">Correo Google (Opcional, para auto-login)</label><input type="email" id="cfgUserCorreo" placeholder="usuario@gmail.com"></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="agregarUsuarioDesdeConfig()">+ Agregar Miembro</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>Título / Especialidad</th><th>Instituto / Universidad</th><th>Cédula</th><th>Rol</th><th>SKU Cons.</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tbodyConfigEquipo"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">4. Catálogo de Frecuencias de Medicamentos (Sincronizado con Config_Frecuencias)</h3>
+        <div class="grid-4">
+          <div><label for="cfgFreqCodigo">Código Único *</label><input type="text" id="cfgFreqCodigo" placeholder="Ej. 3, 16, AYUNAS"></div>
+          <div style="grid-column: span 2;"><label for="cfgFreqEtiqueta">Texto en Receta *</label><input type="text" id="cfgFreqEtiqueta" placeholder="Ej. Cada 3 hrs o 30 min antes de alimentos"></div>
+          <div>
+            <label for="cfgFreqTipo">Tipo de Cálculo</label>
+            <select id="cfgFreqTipo" onchange="document.getElementById('cfgFreqHoras').disabled = (this.value === 'UNICA')">
+              <option value="HORAS">Por intervalo de horas</option>
+              <option value="UNICA">Dosis única / Sin días (Stat/PRN)</option>
+            </select>
+          </div>
+          <div><label for="cfgFreqHoras">Horas entre tomas (24 = 1 vez/día)</label><input type="number" step="0.5" id="cfgFreqHoras" value="8" min="0"></div>
+          <div style="grid-column: span 3; display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="guardarFrecuenciaDesdeConfig()">+ Guardar / Actualizar Frecuencia</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; max-height:240px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Etiqueta en Receta</th><th>Tipo</th><th>Horas entre tomas</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tbodyConfigFrecuencias"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 class="card-title">5. Mantenimiento y Caché Local de Este Equipo</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="font-size:0.86rem; color:#475569; max-width:680px;">
+            Usa esta opción si acabas de resetear la base de datos en cero, cambiaste catálogos o notas datos antiguos guardados en el modo sin conexión de esta computadora.
+          </div>
+          <button type="button" class="btn btn-outline" style="border-color:#d97706; color:#b45309;" onclick="limpiarCacheLocalYRecargar()">
+            🧹 Limpiar Caché Local y Recargar
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  window.google = {
+    script: {
+      run: new Proxy({}, {
+        get(_, prop) {
+          let onSuccess = () => {};
+          let onFailure = (err) => console.error(err);
+          const runner = new Proxy({}, {
+            get(_, fnName) {
+              if (fnName === 'withSuccessHandler') return (cb) => { onSuccess = cb; return runner; };
+              if (fnName === 'withFailureHandler') return (cb) => { onFailure = cb; return runner; };
+              return (...args) => {
+                const rutas = {
+                  obtenerPantallaLoginMedCore:        ['GET',  '/api/init'],
+                  iniciarSesionConPINMedCore:         ['POST', '/api/login', { idUsuario: args[0], pin: args[1] }],
+                  guardarConsultaWebApp:              ['POST', '/api/consulta', args[0]],
+                  procesarCobroPOSWebApp:             ['POST', '/api/cobrar', args[0]],
+                  cerrarTurnoConFondo500WebApp:       ['POST', '/api/caja/cierre500', { responsable: args[0] }],
+                  registrarMovimientoCajaWebApp:      ['POST', '/api/caja/movimiento', args[0]],
+                  limpiarRecetasNoSurtidasWebApp:     ['POST', '/api/recetas/limpiar', { listaIds: args[0], responsable: args[1] }],
+                  agendarCitaWebApp:                  ['POST', '/api/citas', args[0]],
+                  actualizarEstatusCitaWebApp:        ['POST', '/api/citas/estatus', { idCita: args[0], nuevoEstatus: args[1] }],
+                  registrarNuevoLoteWebApp:           ['POST', '/api/lotes', args[0]],
+                  sincronizarStockDesdeLotesWebApp:   ['POST', '/api/lotes/sincronizar', {}],
+                  guardarConfiguracionMedCore:        ['POST', '/api/config/clinica', args[0]],
+                  guardarProductoCatalogoMedCore:     ['POST', '/api/config/catalogo', args[0]],
+                  agregarUsuarioMedCore:              ['POST', '/api/config/usuario', args[0]],
+                  eliminarUsuarioMedCore:             ['DELETE', `/api/config/usuario/${args[0]}`]
+                };
+                const cfg = rutas[fnName];
+                if (!cfg) return onFailure(new Error('Ruta no mapeada: ' + fnName));
+                fetch(cfg[1], {
+                  method: cfg[0],
+                  headers: { 'Content-Type': 'application/json' },
+                  body: cfg[0] !== 'GET' ? JSON.stringify(cfg[2] || {}) : undefined
+                })
+                .then(r => r.json())
+                .then(data => onSuccess(data))
+                .catch(err => onFailure(err));
+              };
+            }
+          });
+          return runner[prop];
+        }
+      })
+    }
+  };
+</script>
+
+<script>
+  const STORAGE_CLINICA_KEY = 'MEDCORE_OS_OSUNA_CLINICA_LAN_V1';
+  const STORAGE_DB_KEY      = 'MEDCORE_OS_OSUNA_DB_LAN_V1';
+  const STORAGE_USERS_KEY   = 'MEDCORE_OS_OSUNA_USERS_LAN_V1';
+  const STORAGE_QUEUE_KEY   = 'MEDCORE_OS_OSUNA_OFFLINE_QUEUE_LAN_V1';
+
+  let CLINICA_ACTUAL = {};
+  let USUARIO_ACTUAL = null;
+  let LISTA_USUARIOS_CACHE = [];
+  let DB = {};
+  let carritoPOS = [];
+  let ultimoTicketCobrado = null;
+  let consultaActivaPOS = 'MOSTRADOR';
+  let medicoOrigenPOS = '';
+  let sincronizandoAhora = false;
+  let ultimaDosisMlCalculada = 0;
+  let listaRecetasPOSVisible = true;
+  let ticketsHoyVisible = true;
+  let cargaInicialResuelta = false;
+  let idConsultaEnEdicion = '';
+
+  const PERMISOS_POR_ROL = {
+    'MEDICO_ADMIN': ['consulta', 'pos', 'agenda', 'lotes', 'antibioticos', 'suive', 'config'],
+    'MEDICO':       ['consulta', 'agenda', 'suive'],
+    'RECEPCION':    ['pos', 'agenda', 'lotes', 'antibioticos'],
+    'TERAPEUTA':    ['agenda', 'pos', 'lotes'],
+    'MASAJISTA':    ['agenda', 'pos', 'lotes']
+  };
+
+  const PLANTILLAS_INDICACIONES = {
+    dieta: '• Dieta blanda y astringente: evitar irritantes, grasas, lácteos enteros, café y bebidas azucaradas o con gas.',
+    herida: '• Cuidados de herida / pie: lavar diariamente con agua y jabón neutro, secar perfectamente sin frotar, aplicar antiséptico indicado y cubrir con gasa estéril. Vigilar enrojecimiento, calor local o secreción.',
+    hidratacion: '• Hidratación oral: ofrecer Vida Suero Oral o líquidos claros a libre demanda después de cada evacuación o vómito en tomas pequeñas y frecuentes.'
+  };
+
+  const FRECUENCIAS_DEFAULT = [
+    { codigo: 'STAT', etiqueta: 'Dosis única (Stat)', horas: 0, tipo: 'UNICA' },
+    { codigo: 'PRN', etiqueta: 'Por razón necesaria / dolor (PRN)', horas: 0, tipo: 'UNICA' },
+    { codigo: '2', etiqueta: 'Cada 2 hrs', horas: 2, tipo: 'HORAS' },
+    { codigo: '4', etiqueta: 'Cada 4 hrs', horas: 4, tipo: 'HORAS' },
+    { codigo: '6', etiqueta: 'Cada 6 hrs', horas: 6, tipo: 'HORAS' },
+    { codigo: '8', etiqueta: 'Cada 8 hrs', horas: 8, tipo: 'HORAS' },
+    { codigo: '12', etiqueta: 'Cada 12 hrs', horas: 12, tipo: 'HORAS' },
+    { codigo: '24', etiqueta: 'Cada 24 hrs (1 vez al día)', horas: 24, tipo: 'HORAS' },
+    { codigo: '48', etiqueta: 'Cada 48 hrs (Cada 2 días)', horas: 48, tipo: 'HORAS' },
+    { codigo: '72', etiqueta: 'Cada 72 hrs (Cada 3 días)', horas: 72, tipo: 'HORAS' },
+    { codigo: '168', etiqueta: 'Cada 7 días (Semanal)', horas: 168, tipo: 'HORAS' },
+    { codigo: 'NOCHE', etiqueta: 'Por las noches (Al acostarse)', horas: 24, tipo: 'HORAS' },
+    { codigo: 'MANANA', etiqueta: 'Por las mañanas (En ayunas)', horas: 24, tipo: 'HORAS' }
+  ];
+
+  function obtenerListaFrecuencias() {
+    return (DB.frecuencias && DB.frecuencias.length > 0) ? DB.frecuencias : FRECUENCIAS_DEFAULT;
+  }
+
+  function construirOpcionesFrecuenciaHTML(soloHoras) {
+    return obtenerListaFrecuencias()
+      .filter(f => !soloHoras || f.tipo !== 'UNICA')
+      .map(f => `<option value="${f.codigo}" data-horas="${f.horas}" data-tipo="${f.tipo}" ${f.codigo === '8' ? 'selected' : ''}>${f.etiqueta}</option>`)
+      .join('');
+  }
+
+  function ocultarLoader() {
+    const loader = document.getElementById('loader');
+    if (loader) loader.classList.add('hidden');
+  }
+
+  function mostrarLoader(texto) {
+    const txt = document.getElementById('loaderText');
+    if (txt && texto) txt.textContent = texto;
+    const loader = document.getElementById('loader');
+    if (loader) loader.classList.remove('hidden');
+  }
+
+  function guardarCacheLocal() {
+    try {
+      if (CLINICA_ACTUAL && Object.keys(CLINICA_ACTUAL).length > 0) localStorage.setItem(STORAGE_CLINICA_KEY, JSON.stringify(CLINICA_ACTUAL));
+      if (DB && Object.keys(DB).length > 0) localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(DB));
+      if (LISTA_USUARIOS_CACHE.length > 0) localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(LISTA_USUARIOS_CACHE));
+    } catch (e) {}
+  }
+
+  function cargarCacheLocal() {
+    try {
+      const cRaw = localStorage.getItem(STORAGE_CLINICA_KEY);
+      const dbRaw = localStorage.getItem(STORAGE_DB_KEY);
+      const uRaw = localStorage.getItem(STORAGE_USERS_KEY);
+      if (cRaw) CLINICA_ACTUAL = JSON.parse(cRaw) || {};
+      if (dbRaw) DB = JSON.parse(dbRaw) || {};
+      if (uRaw) LISTA_USUARIOS_CACHE = JSON.parse(uRaw) || [];
+      return LISTA_USUARIOS_CACHE.length > 0;
+    } catch (e) { return false; }
+  }
+
+  function limpiarCacheLocalYRecargar() {
+    if (!confirm('¿Limpiar la caché local de este navegador y recargar desde el servidor local?')) return;
+    try {
+      localStorage.removeItem(STORAGE_CLINICA_KEY);
+      localStorage.removeItem(STORAGE_DB_KEY);
+      localStorage.removeItem(STORAGE_USERS_KEY);
+      localStorage.removeItem(STORAGE_QUEUE_KEY);
+    } catch (e) {}
+    location.reload();
+  }
+
+  function desbloquearConCacheSiExiste() {
+    ocultarLoader();
+    if (cargarCacheLocal()) {
+      document.getElementById('loginNombreClinica').textContent = CLINICA_ACTUAL.Nombre_Clinica || 'MedCore OS - Grupo Osuna Sepúlveda';
+      document.getElementById('loginSubtitulo').textContent = (CLINICA_ACTUAL.Direccion || '') + ' (Caché Local)';
+      poblarSelectLogin(LISTA_USUARIOS_CACHE);
+    }
+  }
+
+  function obtenerColaOffline() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+  }
+
+  function encolarOperacionOffline(tipo, payload) {
+    const cola = obtenerColaOffline();
+    cola.push({ idLocal: 'OFF-' + Date.now(), tipo, payload });
+    localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(cola));
+    guardarCacheLocal();
+    actualizarBarraRed();
+  }
+
+  function actualizarBarraRed() {
+    const bar = document.getElementById('networkStatusBar');
+    const txt = document.getElementById('networkStatusText');
+    const badge = document.getElementById('colaPendienteBadge');
+    const btnSync = document.getElementById('btnSincronizarCola');
+    if (!bar || !txt) return;
+    const cola = obtenerColaOffline();
+    bar.classList.remove('offline', 'pending-sync');
+    txt.textContent = '🟢 Conectado al Servidor Local LAN (' + window.location.host + ')';
+    if (cola.length > 0) {
+      badge.style.display = 'inline';
+      badge.textContent = `📦 Pendientes: ${cola.length}`;
+      btnSync.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+      btnSync.style.display = 'none';
+    }
+  }
+
+  function evaluarAlertasInventarioYCaducidad() {
+    const bar = document.getElementById('inventoryAlertBar');
+    const txt = document.getElementById('inventoryAlertText');
+    if (!bar || !txt) return;
+    const bajosStock = (DB.catalogo || []).filter(p =>
+      !String(p.sku).startsWith('CONS-') && !String(p.sku).startsWith('SERV-') &&
+      Number(p.stockMinimo || 0) > 0 && Number(p.stock || 0) <= Number(p.stockMinimo || 0)
+    );
+    const porCaducar = (DB.lotes || []).filter(l => Number(l.stock || 0) > 0 && Number(l.dias || 999) <= 30);
+    if (bajosStock.length === 0 && porCaducar.length === 0) { bar.classList.remove('show'); return; }
+    const partes = [];
+    if (bajosStock.length > 0) partes.push(`📉 ${bajosStock.length} producto(s) en stock mínimo o agotado`);
+    if (porCaducar.length > 0) partes.push(`⏳ ${porCaducar.length} lote(s) caducados o próximos a vencer (<30 días)`);
+    txt.textContent = '⚠️ ALERTA FARMACIA: ' + partes.join(' • ');
+    bar.classList.add('show');
+  }
+
+  function irALotesDesdeAlerta() {
+    const btnLotes = document.querySelector('#navTabsBar .tab-btn[data-tab="lotes"]');
+    if (btnLotes && btnLotes.style.display !== 'none') cambiarTab('lotes', btnLotes);
+  }
+
+  function sincronizarColaLocal() {
+    const cola = obtenerColaOffline();
+    if (cola.length === 0) return;
+    localStorage.removeItem(STORAGE_QUEUE_KEY);
+    actualizarBarraRed();
+    recargarDatosDesdeServidor(false);
+  }
+
+  function recargarDatosDesdeServidor(silencioso) {
+    if (!silencioso) mostrarLoader('🔄 Actualizando datos del servidor local...');
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!silencioso) ocultarLoader();
+        if (!res || !res.ok) return;
+        DB = res.datos || DB;
+        guardarCacheLocal();
+        inicializarVistas();
+      })
+      .withFailureHandler(() => { if (!silencioso) ocultarLoader(); })
+      .obtenerPantallaLoginMedCore();
+  }
+
+  window.onload = function() {
+    try {
+      const fInput = document.getElementById('citaFecha');
+      if (fInput) fInput.valueAsDate = new Date();
+      actualizarBarraRed();
+    } catch (e) {}
+
+    google.script.run
+      .withSuccessHandler(res => {
+        cargaInicialResuelta = true;
+        ocultarLoader();
+        if (!res || !res.ok) return mostrarErrorLogin('No se pudo conectar al servidor local.');
+        CLINICA_ACTUAL = res.clinica || {};
+        LISTA_USUARIOS_CACHE = res.usuarios || [];
+        DB = res.datos || {};
+        guardarCacheLocal();
+        document.getElementById('loginNombreClinica').textContent = CLINICA_ACTUAL.Nombre_Clinica || 'MedCore OS - Grupo Osuna Sepúlveda';
+        document.getElementById('loginSubtitulo').textContent = CLINICA_ACTUAL.Direccion || 'Selecciona tu usuario para ingresar';
+        poblarSelectLogin(LISTA_USUARIOS_CACHE);
+      })
+      .withFailureHandler(err => {
+        cargaInicialResuelta = true;
+        ocultarLoader();
+        if (cargarCacheLocal()) {
+          poblarSelectLogin(LISTA_USUARIOS_CACHE);
+        } else {
+          mostrarErrorLogin('No se detectó el servidor en ' + window.location.host + '. Verifica que node server.js esté corriendo.');
+        }
+      })
+      .obtenerPantallaLoginMedCore();
+  };
+
+  function poblarSelectLogin(usuarios) {
+    const sel = document.getElementById('loginUsuarioSelect');
+    if (!sel) return;
+    sel.innerHTML = (usuarios || []).map(u => `<option value="${u.id}">${u.nombre} — ${u.especialidad || ''}</option>`).join('');
+  }
+
+  function mostrarErrorLogin(msg) {
+    const err = document.getElementById('loginErrorMsg');
+    if (err) { err.textContent = msg; err.style.display = 'block'; }
+  }
+
+  function ejecutarLogin() {
+    const idUsuario = document.getElementById('loginUsuarioSelect').value;
+    const pin = document.getElementById('loginPinInput').value.trim();
+    if (!idUsuario) return mostrarErrorLogin('No hay usuarios cargados.');
+    if (!pin) return mostrarErrorLogin('Ingresa tu PIN de acceso.');
+    document.getElementById('loginErrorMsg').style.display = 'none';
+
+    mostrarLoader('🔐 Verificando PIN...');
+    google.script.run
+      .withSuccessHandler(res => {
+        ocultarLoader();
+        if (!res || !res.ok) {
+          document.getElementById('loginPinInput').value = '';
+          return mostrarErrorLogin(res ? res.mensaje : 'Error al validar PIN.');
+        }
+        activarSesionEnInterfaz(res.usuario, res.datos);
+      })
+      .withFailureHandler(err => {
+        ocultarLoader();
+        mostrarErrorLogin('Error al iniciar sesión: ' + (err && err.message ? err.message : err));
+      })
+      .iniciarSesionConPINMedCore(idUsuario, pin);
+  }
+
+  function activarSesionEnInterfaz(usuario, datos) {
+    USUARIO_ACTUAL = usuario;
+    DB = datos || {};
+    if (DB.configClinica) CLINICA_ACTUAL = DB.configClinica;
+    guardarCacheLocal();
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-wrapper').classList.remove('hidden');
+
+    actualizarEncabezadoClinica();
+    document.getElementById('headerNombreUsuario').textContent = USUARIO_ACTUAL.nombre;
+    document.getElementById('headerRolTag').textContent = USUARIO_ACTUAL.rol;
+    document.getElementById('badgeMedicoConsulta').textContent = `Prescribe: ${USUARIO_ACTUAL.nombre} (Céd: ${USUARIO_ACTUAL.cedula || 'N/A'})`;
+
+    aplicarPermisosDeRol(USUARIO_ACTUAL.rol);
+    inicializarVistas();
+    actualizarBarraRed();
+  }
+
+  function actualizarEncabezadoClinica() {
+    document.getElementById('headerNombreClinica').textContent = `🏥 ${CLINICA_ACTUAL.Nombre_Clinica || 'MedCore OS - Grupo Osuna Sepúlveda'}`;
+    document.getElementById('headerSubtituloClinica').textContent = `${CLINICA_ACTUAL.Direccion || ''} • ${CLINICA_ACTUAL.Subtitulo_Slogan || ''}`;
+  }
+
+  function aplicarPermisosDeRol(rol) {
+    const permitidas = PERMISOS_POR_ROL[rol] || ['consulta'];
+    const botones = document.querySelectorAll('#navTabsBar .tab-btn');
+    let primera = false;
+    botones.forEach(btn => {
+      const tab = btn.getAttribute('data-tab');
+      if (permitidas.includes(tab)) {
+        btn.style.display = 'inline-block';
+        if (!primera) { cambiarTab(tab, btn); primera = true; }
+      } else {
+        btn.style.display = 'none';
+      }
+    });
+  }
+
+  function cerrarSesion() {
+    USUARIO_ACTUAL = null;
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('app-wrapper').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  function poblarTabConfiguracion() {
+    if (!CLINICA_ACTUAL) return;
+    document.getElementById('cfgNombreClinica').value = CLINICA_ACTUAL.Nombre_Clinica || 'MedCore OS - Grupo Osuna Sepúlveda';
+    document.getElementById('cfgSlogan').value = CLINICA_ACTUAL.Subtitulo_Slogan || '';
+    document.getElementById('cfgDireccion').value = CLINICA_ACTUAL.Direccion || '';
+    document.getElementById('cfgTelefonos').value = CLINICA_ACTUAL.Telefonos || '';
+    document.getElementById('cfgCorreo').value = CLINICA_ACTUAL.Correo_Contacto || '';
+    document.getElementById('cfgMargenReceta').value = CLINICA_ACTUAL.Margen_Superior_Receta_cm || '2.2';
+    document.getElementById('cfgMargenLateralReceta').value = CLINICA_ACTUAL.Margen_Lateral_Receta_cm || '1.2';
+    const modoActual = String(CLINICA_ACTUAL.Imprimir_Membrete_Receta || 'SOLO_DR').toUpperCase();
+    document.getElementById('cfgMembreteReceta').value = (modoActual === 'NO') ? 'NO' : 'SOLO_DR';
+
+    document.getElementById('tbodyConfigCatalogo').innerHTML = (DB.catalogo || []).map(p => `
+      <tr>
+        <td><strong>${p.sku}</strong></td>
+        <td>${p.categoria}</td>
+        <td>${p.nombre}</td>
+        <td>${p.unidadesPorCaja}</td>
+        <td>$${Number(p.precio || 0).toFixed(2)}</td>
+        <td>${p.stock}</td>
+        <td>${p.esAntibiotico ? '<span class="pill pill-ab">SÍ</span>' : 'NO'}</td>
+        <td><button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="cargarProductoEnFormConfig('${p.sku}')">Editar</button></td>
+      </tr>
+    `).join('');
+
+    const listaMed = DB.medicos || [];
+    document.getElementById('tbodyConfigEquipo').innerHTML = listaMed.map(m => `
+      <tr>
+        <td><strong>${m.id}</strong></td>
+        <td>${m.nombre}</td>
+        <td>${m.especialidad || ''}</td>
+        <td>${m.universidad || '—'}</td>
+        <td>${m.cedula || 'N/A'}</td>
+        <td><span class="pill pill-ab">${m.rol || 'MEDICO'}</span></td>
+        <td>${m.skuConsulta || 'Auto'}</td>
+        <td>${USUARIO_ACTUAL && m.id !== USUARIO_ACTUAL.id ? `<button type="button" class="btn-danger-sm" onclick="eliminarUsuarioConfig('${m.id}', '${m.nombre}')">Quitar</button>` : '<small style="color:#64748b;">Actual</small>'}</td>
+      </tr>
+    `).join('');
+
+    const tbodyFreq = document.getElementById('tbodyConfigFrecuencias');
+    if (tbodyFreq) {
+      tbodyFreq.innerHTML = obtenerListaFrecuencias().map(f => `
+        <tr>
+          <td><strong>${f.codigo}</strong></td>
+          <td>${f.etiqueta}</td>
+          <td>${f.tipo === 'UNICA' ? 'Dosis única' : 'Intervalo horas'}</td>
+          <td>${f.tipo === 'UNICA' ? '—' : f.horas + ' hrs'}</td>
+          <td>—</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function cargarProductoEnFormConfig(sku) {
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    if (!prod) return;
+    document.getElementById('cfgProdSku').value = prod.sku;
+    document.getElementById('cfgProdCat').value = prod.categoria || 'Medicamento';
+    document.getElementById('cfgProdNombre').value = prod.nombre;
+    document.getElementById('cfgProdPres').value = prod.presentacion || '';
+    document.getElementById('cfgProdUnid').value = prod.unidadesPorCaja || 1;
+    document.getElementById('cfgProdPrecio').value = prod.precio || 0;
+    document.getElementById('cfgProdStock').value = prod.stock || 0;
+    document.getElementById('cfgProdMin').value = prod.stockMinimo || 5;
+    document.getElementById('cfgProdAb').value = prod.esAntibiotico ? 'SÍ' : 'NO';
+    document.getElementById('cfgProdNombre').focus();
+  }
+
+  function guardarDatosClinica() {
+    const cfg = {
+      Nombre_Clinica: document.getElementById('cfgNombreClinica').value.trim(),
+      Subtitulo_Slogan: document.getElementById('cfgSlogan').value.trim(),
+      Direccion: document.getElementById('cfgDireccion').value.trim(),
+      Telefonos: document.getElementById('cfgTelefonos').value.trim(),
+      Correo_Contacto: document.getElementById('cfgCorreo').value.trim(),
+      Margen_Superior_Receta_cm: document.getElementById('cfgMargenReceta').value || '2.2',
+      Margen_Lateral_Receta_cm: document.getElementById('cfgMargenLateralReceta').value || '1.2',
+      Imprimir_Membrete_Receta: document.getElementById('cfgMembreteReceta').value
+    };
+    if (!cfg.Nombre_Clinica) return alert('El nombre de la clínica no puede quedar vacío.');
+
+    mostrarLoader('💾 Guardando configuración...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      if (!res || !res.ok) return alert('Error al guardar.');
+      DB = res.datos;
+      CLINICA_ACTUAL = res.datos.configClinica || cfg;
+      guardarCacheLocal();
+      actualizarEncabezadoClinica();
+      poblarTabConfiguracion();
+      alert('✅ Datos y calibración de receta actualizados.');
+    }).guardarConfiguracionMedCore(cfg);
+  }
+
+  function guardarProductoDesdeConfig() {
+    const sku = document.getElementById('cfgProdSku').value.trim();
+    const nombre = document.getElementById('cfgProdNombre').value.trim();
+    if (!sku || !nombre) return alert('Ingresa SKU y Nombre.');
+
+    const prod = {
+      sku,
+      categoria: document.getElementById('cfgProdCat').value,
+      nombre,
+      presentacion: document.getElementById('cfgProdPres').value.trim(),
+      unidadesPorCaja: Number(document.getElementById('cfgProdUnid').value || 1),
+      precio: Number(document.getElementById('cfgProdPrecio').value || 0),
+      stock: Number(document.getElementById('cfgProdStock').value || 0),
+      stockMinimo: Number(document.getElementById('cfgProdMin').value || 5),
+      esAntibiotico: document.getElementById('cfgProdAb').value === 'SÍ'
+    };
+
+    mostrarLoader('📦 Guardando en catálogo...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      if (!res || !res.ok) return alert('Error al guardar producto.');
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+      ['cfgProdSku', 'cfgProdNombre', 'cfgProdPres'].forEach(id => document.getElementById(id).value = '');
+      alert(`✅ Producto ${res.accion} correctamente en el catálogo.`);
+    }).guardarProductoCatalogoMedCore(prod);
+  }
+
+  function agregarUsuarioDesdeConfig() {
+    const nombre = document.getElementById('cfgUserNombre').value.trim();
+    const pin = document.getElementById('cfgUserPin').value.trim();
+    if (!nombre || pin.length < 4) return alert('Ingresa Nombre Completo y PIN de 4 dígitos.');
+
+    const nuevoUser = {
+      nombre,
+      especialidad: document.getElementById('cfgUserEsp').value.trim(),
+      universidad: document.getElementById('cfgUserUniversidad').value.trim(),
+      cedula: document.getElementById('cfgUserCedula').value.trim() || 'N/A',
+      rol: document.getElementById('cfgUserRol').value,
+      pin,
+      skuConsulta: document.getElementById('cfgUserSkuConsulta').value.trim(),
+      correo: document.getElementById('cfgUserCorreo').value.trim()
+    };
+
+    mostrarLoader('👤 Agregando miembro...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      if (!res || !res.ok) return alert('Error al agregar usuario.');
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+      ['cfgUserNombre', 'cfgUserEsp', 'cfgUserUniversidad', 'cfgUserCedula', 'cfgUserPin', 'cfgUserSkuConsulta', 'cfgUserCorreo'].forEach(id => document.getElementById(id).value = '');
+      alert(`✅ Usuario ${res.idUsuario} agregado con éxito.`);
+    }).agregarUsuarioMedCore(nuevoUser);
+  }
+
+  function eliminarUsuarioConfig(idUser, nombreUser) {
+    if (!confirm(`¿Seguro que deseas dar de baja a ${nombreUser} (${idUser})?`)) return;
+    mostrarLoader('Eliminando usuario...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+    }).eliminarUsuarioMedCore(idUser);
+  }
+
+  function guardarFrecuenciaDesdeConfig() {
+    alert('En modo servidor local se usan las frecuencias médicas estándar precargadas.');
+  }
+
+  function inicializarVistas() {
+    document.getElementById('listaPacientes').innerHTML = (DB.pacientes || []).map(p => `<option value="${p.nombre}">`).join('');
+    document.getElementById('listaCie10').innerHTML = (DB.cie10 || []).map(c => `<option value="${c}">`).join('');
+
+    const medsSolo = (DB.catalogo || []).filter(c => !String(c.sku || '').startsWith('CONS-') && !String(c.sku || '').startsWith('SERV-'));
+    document.getElementById('listaCatalogoMeds').innerHTML = medsSolo.map(m => `<option value="${m.sku} | ${m.nombre}">`).join('');
+    document.getElementById('listaCatalogoCompleto').innerHTML = (DB.catalogo || []).map(m => `<option value="${m.sku} | ${m.nombre} ($${m.precio})">`).join('');
+
+    const selEsp = document.getElementById('citaEspecialista');
+    selEsp.innerHTML = (DB.medicos || []).map(m => `<option value="${m.nombre}">${m.nombre} (${m.especialidad || ''})</option>`).join('');
+
+    const htmlFreqTodas = construirOpcionesFrecuenciaHTML(false);
+    const htmlFreqHoras = construirOpcionesFrecuenciaHTML(true);
+    if (document.getElementById('pedFreq')) document.getElementById('pedFreq').innerHTML = htmlFreqHoras;
+    if (document.getElementById('posCalcFreq')) document.getElementById('posCalcFreq').innerHTML = htmlFreqTodas;
+    document.querySelectorAll('.rec-freq').forEach(sel => {
+      const valPrev = sel.value || '8';
+      sel.innerHTML = htmlFreqTodas;
+      sel.value = valPrev;
+    });
+
+    if (document.getElementById('tbodyReceta').children.length === 0) agregarFilaReceta();
+    evaluarAlertasInventarioYCaducidad();
+    renderOrdenesPendientes();
+    renderResumenCaja();
+    renderTicketsHoy();
+    renderAgenda();
+    renderLotes();
+    renderAntibioticos();
+    renderSuive();
+    poblarTabConfiguracion();
+  }
+
+  function cambiarTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    const sec = document.getElementById('tab-' + tabId);
+    if (sec) sec.classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (tabId === 'pos') recargarDatosDesdeServidor(true);
+  }
+
+  function alSeleccionarPaciente() {
+    const val = document.getElementById('pacNombre').value.trim().toLowerCase();
+    const pac = (DB.pacientes || []).find(p => String(p.nombre || '').toLowerCase() === val);
+    if (pac) {
+      document.getElementById('pacId').value = pac.id;
+      document.getElementById('pacEdad').value = pac.edad;
+      document.getElementById('pacTelefono').value = pac.telefono;
+      document.getElementById('pacAlergias').value = pac.alergias || 'Ninguna conocida';
+      document.getElementById('pacCronicos').value = pac.cronicos || 'Ninguno';
+      document.getElementById('pacDomicilio').value = pac.domicilio || '';
+      if (pac.peso) document.getElementById('svPeso').value = pac.peso;
+      if (pac.talla) document.getElementById('svTalla').value = pac.talla;
+      calcularIMC();
+    } else {
+      document.getElementById('pacId').value = '';
+    }
+    evaluarBannerAlergias();
+    mostrarHistorialPaciente(val, pac ? pac.id : '');
+  }
+
+  function mostrarHistorialPaciente(nombreLower, idPac) {
+    const panel = document.getElementById('panelHistorialPaciente');
+    const listaDiv = document.getElementById('listaHistorialPaciente');
+    if (!nombreLower) { panel.classList.remove('show'); return; }
+    const visitas = (DB.historialConsultas || []).filter(h => (idPac && h.idPaciente === idPac) || (h.paciente && h.paciente.toLowerCase() === nombreLower));
+    if (visitas.length === 0) { panel.classList.remove('show'); return; }
+    document.getElementById('histTotalVisitas').textContent = visitas.length;
+    listaDiv.innerHTML = visitas.slice(0, 10).map(v => {
+      const est = String(v.estatusFarmacia || '').toUpperCase();
+      const puedeEditar = (est === 'NO_SURTIDA' || est === 'SIN_RECETA');
+      const btnEditar = puedeEditar
+        ? `<button type="button" class="btn btn-outline" style="padding:3px 9px; font-size:0.76rem; border-color:#f59e0b; color:#b45309; background:#fffbeb;" onclick="cargarRecetaParaEditar('${v.idConsulta}')">✏️ Editar Receta</button>`
+        : '';
+
+      return `
+        <div class="history-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; color:#0f2942;">
+            <div>
+              <strong>📅 ${v.fecha} — Dx: ${v.diagnostico || 'Sin diagnóstico'}</strong>
+              <span style="font-size:0.78rem; color:#64748b; margin-left:6px;">${v.medico || ''} ${v.peso ? '| Peso: ' + v.peso + 'kg' : ''} ${v.ta ? '| TA: ' + v.ta : ''}</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${btnEditar}
+              <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:0.76rem;" onclick="repetirRecetaEnConsultaActual('${v.idConsulta}')">
+                🔁 Repetir en receta actual
+              </button>
+              <button type="button" class="btn btn-outline" style="padding:3px 9px; font-size:0.76rem;" onclick="reimprimirRecetaHistorica('${v.idConsulta}')">
+                🖨️ Reimprimir Receta
+              </button>
+            </div>
+          </div>
+          ${v.notaClinica ? `<div style="color:#475569; font-size:0.8rem; margin-top:4px; background:#f8fafc; padding:4px 8px; border-radius:4px;">🔒 <strong>Nota clínica:</strong> ${v.notaClinica}</div>` : ''}
+          <div style="color:#334155; margin-top:4px;">💊 <em>${v.tratamiento || 'Sin medicamentos registrados'}</em></div>
+          ${v.indicaciones ? `<div style="color:#0369a1; font-size:0.8rem; margin-top:2px;">📝 Indicaciones: ${v.indicaciones}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+    listaDiv.style.display = 'block';
+    panel.classList.add('show');
+  }
+
+  function cargarRecetaParaEditar(idConsulta) {
+    const visita = (DB.historialConsultas || []).find(v => v.idConsulta === idConsulta);
+    if (!visita) return alert('No se encontró la consulta.');
+    document.getElementById('tbodyReceta').innerHTML = '';
+    document.getElementById('recetaIndicaciones').value = '';
+    document.getElementById('diagnosticoCie').value = visita.diagnostico || '';
+    document.getElementById('notaClinicaPrivada').value = visita.notaClinica || '';
+    if (visita.edad) document.getElementById('pacEdad').value = visita.edad;
+    if (visita.alergias) document.getElementById('pacAlergias').value = visita.alergias;
+    if (visita.peso) document.getElementById('svPeso').value = visita.peso;
+    if (visita.talla) document.getElementById('svTalla').value = visita.talla;
+    if (visita.temp) document.getElementById('svTemp').value = visita.temp;
+    if (visita.ta) document.getElementById('svTa').value = visita.ta;
+    if (visita.fc) document.getElementById('svFc').value = visita.fc;
+    calcularIMC();
+    evaluarBannerAlergias();
+    repetirRecetaEnConsultaActual(idConsulta);
+
+    idConsultaEnEdicion = idConsulta;
+    document.getElementById('textoIdRecetaEditando').textContent = idConsulta;
+    document.getElementById('bannerEdicionReceta').style.display = 'flex';
+    document.getElementById('btnGuardarConsultaPrincipal').textContent = '💾 Actualizar Receta en Caja';
+  }
+
+  function repetirRecetaEnConsultaActual(idConsulta) {
+    const visita = (DB.historialConsultas || []).find(v => v.idConsulta === idConsulta);
+    if (!visita) return alert('No se encontró el detalle de esta consulta.');
+    const itemsLista = Array.isArray(visita.items) ? visita.items : [];
+    const dxInput = document.getElementById('diagnosticoCie');
+    if (dxInput && !dxInput.value.trim() && visita.diagnostico) dxInput.value = visita.diagnostico;
+
+    const tbody = document.getElementById('tbodyReceta');
+    const filasActuales = tbody.querySelectorAll('tr');
+    if (filasActuales.length === 1 && !filasActuales[0].querySelector('.rec-med').value.trim()) tbody.innerHTML = '';
+
+    const listaFreqs = obtenerListaFrecuencias();
+    itemsLista.forEach(it => {
+      agregarFilaReceta();
+      const todas = tbody.querySelectorAll('tr');
+      const tr = todas[todas.length - 1];
+      const sku = String(it.sku || '').trim();
+      const esExt = Boolean(it.esExterno) || sku === 'EXTERNO' || !sku;
+      const prod = !esExt ? (DB.catalogo || []).find(c => c.sku === sku) : null;
+      tr.querySelector('.rec-med').value = prod ? `${prod.sku} | ${prod.nombre}` : (it.nombre || '');
+
+      const pos = String(it.posologia || '');
+      const matchDosis = pos.match(/(?:Tomar\/aplicar|Administrar)\s+([\d.]+)\s+([^\s—]+)/i);
+      if (matchDosis) {
+        tr.querySelector('.rec-dosis').value = matchDosis[1];
+        const selU = tr.querySelector('.rec-unidad');
+        if (selU && Array.from(selU.options).some(o => o.value === matchDosis[2].trim())) selU.value = matchDosis[2].trim();
+      }
+      const freqObj = listaFreqs.find(f => pos.toLowerCase().includes(String(f.etiqueta || '').toLowerCase()));
+      if (freqObj) tr.querySelector('.rec-freq').value = freqObj.codigo;
+      const matchDias = pos.match(/por\s+(\d+)\s+d[ií]as/i);
+      if (matchDias) tr.querySelector('.rec-dias').value = matchDias[1];
+      recalcularFilaReceta(tr.querySelector('.rec-med'));
+      if (it.cajas) tr.querySelector('.rec-cajas').value = Number(it.cajas);
+    });
+
+    if (itemsLista.length === 0 && tbody.children.length === 0) agregarFilaReceta();
+    if (visita.indicaciones) {
+      const indTextarea = document.getElementById('recetaIndicaciones');
+      if (indTextarea && !indTextarea.value.includes(visita.indicaciones)) {
+        indTextarea.value = indTextarea.value.trim() ? (indTextarea.value.trim() + '\n' + visita.indicaciones) : visita.indicaciones;
+      }
+    }
+  }
+
+  function generarHtmlRecetaPreimpresa_(datos) {
+    const margenSup = (CLINICA_ACTUAL && CLINICA_ACTUAL.Margen_Superior_Receta_cm) ? CLINICA_ACTUAL.Margen_Superior_Receta_cm : '2.2';
+    const margenLat = (CLINICA_ACTUAL && CLINICA_ACTUAL.Margen_Lateral_Receta_cm) ? CLINICA_ACTUAL.Margen_Lateral_Receta_cm : '1.2';
+    const modoDr = (CLINICA_ACTUAL && CLINICA_ACTUAL.Imprimir_Membrete_Receta) ? String(CLINICA_ACTUAL.Imprimir_Membrete_Receta).toUpperCase() : 'SOLO_DR';
+    const mostrarDr = (modoDr !== 'NO');
+
+    const med = datos.medicoObj || USUARIO_ACTUAL || {};
+    const nombreDr = med.nombre || '';
+    const tituloDr = med.especialidad || '';
+    const institutoDr = med.universidad || '';
+    const cedulaDr = (med.cedula && med.cedula !== 'N/A') ? `Céd. Prof. ${med.cedula}` : '';
+
+    const bloqueMedicoCentrado = mostrarDr ? `
+      <div style="text-align:center; margin-bottom:12px; padding-bottom:6px; border-bottom:1.5px solid #006874; line-height:1.35;">
+        <div style="font-size:15px; font-weight:800; color:#0f2942; letter-spacing:0.3px;">${nombreDr}</div>
+        ${tituloDr ? `<div style="font-size:12px; font-weight:700; color:#006874;">${tituloDr}</div>` : ''}
+        ${institutoDr ? `<div style="font-size:11px; color:#334155;">${institutoDr}</div>` : ''}
+        ${cedulaDr ? `<div style="font-size:11px; font-weight:600; color:#1e293b;">${cedulaDr}</div>` : ''}
+      </div>
+    ` : '';
+
+    const alergiasTexto = String(datos.alergias || 'Ninguna conocida').trim();
+    const tieneAlergia = alergiasTexto && alergiasTexto.toLowerCase() !== 'ninguna conocida' && alergiasTexto.toLowerCase() !== 'ninguna';
+    const bloqueIndicaciones = datos.indicaciones ? `
+      <div style="margin-top:10px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:4px; font-size:11.5px; line-height:1.35;">
+        <strong>Indicaciones / Cuidados Generales:</strong><br>
+        ${String(datos.indicaciones).replace(/\n/g, '<br>')}
+      </div>
+    ` : '';
+
+    return `
+      <div style="width:100%; max-width:21cm; padding:${margenSup}cm ${margenLat}cm 0.6cm ${margenLat}cm; font-family:Arial, sans-serif; font-size:12px; color:#000;">
+        ${bloqueMedicoCentrado}
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:6px; font-size:12px;">
+          <div><strong>Paciente:</strong> ${datos.paciente}</div>
+          <div><strong>Edad:</strong> ${datos.edad || '__'} años &nbsp;&nbsp;&nbsp; <strong>Fecha:</strong> ${datos.fecha}</div>
+        </div>
+        <div style="margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #94a3b8; font-size:11.5px; ${tieneAlergia ? 'font-weight:700;' : ''}">
+          <strong>Alergias:</strong> ${alergiasTexto}
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="border-bottom:1.5px solid #000;">
+              <th style="padding:5px 4px; text-align:left; width:45%;">Medicamento</th>
+              <th style="padding:5px 4px; text-align:left; width:55%;">Posología / Tratamiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${datos.filasHtml || '<tr><td colspan="2" style="padding:12px; text-align:center;">Sin medicamentos capturados</td></tr>'}
+          </tbody>
+        </table>
+        ${bloqueIndicaciones}
+      </div>
+    `;
+  }
+
+  function imprimirRecetaMediaCarta() {
+    const paciente = document.getElementById('pacNombre').value.trim() || '________________________________';
+    const edad = document.getElementById('pacEdad').value || '__';
+    const alergias = document.getElementById('pacAlergias').value.trim() || 'Ninguna conocida';
+    const indicaciones = document.getElementById('recetaIndicaciones').value.trim();
+    const fechaHoy = new Date().toLocaleDateString('es-MX');
+    const medCompleto = (DB.medicos || []).find(m => USUARIO_ACTUAL && String(m.id || '').trim() === String(USUARIO_ACTUAL.id || '').trim()) || USUARIO_ACTUAL;
+
+    const filasMeds = [];
+    document.querySelectorAll('#tbodyReceta tr').forEach(tr => {
+      const medVal = tr.querySelector('.rec-med').value.trim();
+      if (!medVal) return;
+      const partes = medVal.split('|');
+      const nombre = partes[1] ? partes[1].trim() : partes[0].trim();
+      const dosis = tr.querySelector('.rec-dosis').value;
+      const unidad = tr.querySelector('.rec-unidad') ? tr.querySelector('.rec-unidad').value : '';
+      const freqSel = tr.querySelector('.rec-freq');
+      const optSel = freqSel.selectedOptions[0];
+      const tipoFreq = optSel ? (optSel.getAttribute('data-tipo') || 'HORAS') : 'HORAS';
+      const freqText = optSel ? optSel.text : '';
+      const dias = tr.querySelector('.rec-dias').value;
+      const indicacion = (tipoFreq === 'UNICA')
+        ? `Administrar ${dosis} ${unidad} (${freqText})`
+        : `Tomar/aplicar ${dosis} ${unidad} ${freqText.toLowerCase()} por ${dias} días`;
+      filasMeds.push(`<tr><td style="padding:6px 4px; border-bottom:1px solid #cbd5e1; vertical-align:top;"><strong>${nombre}</strong></td><td style="padding:6px 4px; border-bottom:1px solid #cbd5e1; vertical-align:top;">${indicacion}</td></tr>`);
+    });
+
+    document.getElementById('area-impresion').innerHTML = generarHtmlRecetaPreimpresa_({
+      medicoObj: medCompleto, paciente, edad, alergias, fecha: fechaHoy, filasHtml: filasMeds.join(''), indicaciones
+    });
+    window.print();
+  }
+
+  function reimprimirRecetaHistorica(idConsulta) {
+    const visita = (DB.historialConsultas || []).find(v => v.idConsulta === idConsulta);
+    if (!visita) return alert('No se encontró el detalle de esta receta.');
+    const medBuscado = String(visita.medico || '').trim().toLowerCase();
+    const medObj = (DB.medicos || []).find(m => String(m.nombre || '').trim().toLowerCase().includes(medBuscado)) || { nombre: visita.medico };
+    const fechaReceta = String(visita.fecha || '').split(' ')[0] || new Date().toLocaleDateString('es-MX');
+    const itemsLista = Array.isArray(visita.items) ? visita.items : [];
+    const filasMeds = itemsLista.map(it => `<tr><td style="padding:6px 4px; border-bottom:1px solid #cbd5e1; vertical-align:top;"><strong>${it.nombre || ''}</strong></td><td style="padding:6px 4px; border-bottom:1px solid #cbd5e1; vertical-align:top;">${it.posologia || ''}</td></tr>`).join('');
+
+    document.getElementById('area-impresion').innerHTML = generarHtmlRecetaPreimpresa_({
+      medicoObj: medObj, paciente: visita.paciente || '', edad: visita.edad || '__', alergias: visita.alergias || 'Ninguna conocida', fecha: fechaReceta,
+      filasHtml: filasMeds || `<tr><td colspan="2" style="padding:8px 4px;">${visita.tratamiento || 'Sin medicamentos registrados'}</td></tr>`, indicaciones: visita.indicaciones || ''
+    });
+    window.print();
+  }
+
+  function toggleDetalleHistorial() {
+    const el = document.getElementById('listaHistorialPaciente');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function evaluarBannerAlergias() {
+    const alergia = document.getElementById('pacAlergias').value.trim();
+    const banner = document.getElementById('bannerAlergias');
+    if (alergia && alergia.toLowerCase() !== 'ninguna conocida' && alergia.toLowerCase() !== 'ninguna') {
+      document.getElementById('textoAlertaAlergias').textContent = alergia.toUpperCase();
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  function calcularIMC() {
+    const peso = parseFloat(document.getElementById('svPeso').value);
+    const talla = parseFloat(document.getElementById('svTalla').value);
+    document.getElementById('svImc').value = (peso > 0 && talla > 0) ? (peso / (talla * talla)).toFixed(1) : '';
+  }
+
+  function agregarFilaReceta() {
+    const tbody = document.getElementById('tbodyReceta');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" list="listaCatalogoMeds" class="rec-med" placeholder="Busca en catálogo o escribe medicamento..." oninput="recalcularFilaReceta(this)"></td>
+      <td>
+        <div style="display:flex; gap:4px;">
+          <input type="number" step="0.5" class="rec-dosis" value="1" min="0.5" style="width:62px;" oninput="recalcularFilaReceta(this)">
+          <select class="rec-unidad" style="padding:9px 4px; font-size:0.84rem;" onchange="recalcularFilaReceta(this)">
+            <option value="tableta(s)">tableta(s)</option>
+            <option value="cápsula(s)">cápsula(s)</option>
+            <option value="ml">ml</option>
+            <option value="gota(s)">gota(s)</option>
+            <option value="ampolleta(s)">ampolleta(s)</option>
+            <option value="disparo(s)">disparo(s)</option>
+            <option value="aplicación(es)">aplicación(es)</option>
+          </select>
+        </div>
+      </td>
+      <td><select class="rec-freq" onchange="recalcularFilaReceta(this)">${construirOpcionesFrecuenciaHTML(false)}</select></td>
+      <td><input type="number" class="rec-dias" value="5" min="1" oninput="recalcularFilaReceta(this)"></td>
+      <td><input type="number" class="rec-cajas" value="1" min="1"></td>
+      <td class="rec-stock" style="font-weight:700;">—</td>
+      <td><button type="button" class="btn-danger-sm" onclick="this.closest('tr').remove()">Quitar</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  function recalcularFilaReceta(el) {
+    const tr = el.closest('tr');
+    const medTexto = tr.querySelector('.rec-med').value.trim();
+    const partes = medTexto.split('|');
+    const sku = partes[0].trim();
+    const prod = (partes.length > 1) ? (DB.catalogo || []).find(c => c.sku === sku) : null;
+    const freqSel = tr.querySelector('.rec-freq');
+    const optSel = freqSel ? freqSel.selectedOptions[0] : null;
+    const tipoFreq = optSel ? (optSel.getAttribute('data-tipo') || 'HORAS') : 'HORAS';
+    const cadaHoras = optSel ? (parseFloat(optSel.getAttribute('data-horas')) || 8) : 8;
+    const stockCell = tr.querySelector('.rec-stock');
+
+    if (!prod) {
+      stockCell.textContent = medTexto ? 'Externo' : '—';
+      stockCell.style.color = '#64748b';
+      tr.querySelector('.rec-dias').disabled = (tipoFreq === 'UNICA');
+      return;
+    }
+    stockCell.textContent = prod.stock + ' disp.';
+    stockCell.style.color = prod.stock <= 0 ? 'var(--danger)' : 'var(--success)';
+
+    const selUnidad = tr.querySelector('.rec-unidad');
+    if (el.classList.contains('rec-med') && selUnidad) {
+      const pres = (prod.presentacion || '').toLowerCase();
+      const nom = (prod.nombre || '').toLowerCase();
+      if (pres.includes('gota') || nom.includes('gota')) selUnidad.value = 'gota(s)';
+      else if (pres.includes('suspension') || pres.includes('suspensión') || pres.includes('jarabe')) selUnidad.value = 'ml';
+      else if (pres.includes('cápsula') || pres.includes('capsula')) selUnidad.value = 'cápsula(s)';
+      else if (pres.includes('ampolleta')) selUnidad.value = 'ampolleta(s)';
+      else if (pres.includes('crema') || pres.includes('gel')) selUnidad.value = 'aplicación(es)';
+      else selUnidad.value = 'tableta(s)';
+    }
+
+    const diasInput = tr.querySelector('.rec-dias');
+    const dosis = parseFloat(tr.querySelector('.rec-dosis').value) || 1;
+    const unidadActual = selUnidad ? selUnidad.value : 'tableta(s)';
+    const contenidoPorCaja = prod.unidadesPorCaja || 1;
+    const dosisEfectiva = (unidadActual === 'gota(s)') ? (dosis / 20) : dosis;
+
+    if (tipoFreq === 'UNICA') {
+      diasInput.disabled = true;
+      tr.querySelector('.rec-cajas').value = Math.max(1, Math.ceil(dosisEfectiva / contenidoPorCaja));
+    } else {
+      diasInput.disabled = false;
+      const dias = parseFloat(diasInput.value) || 1;
+      tr.querySelector('.rec-cajas').value = Math.max(1, Math.ceil((dosisEfectiva * (24 / cadaHoras) * dias) / contenidoPorCaja));
+    }
+  }
+
+  function calcularDosisPediatrica() {
+    const mlPorToma = parseFloat(document.getElementById('pedDosisMl').value) || 0;
+    const freqSel = document.getElementById('pedFreq');
+    const optSel = freqSel ? freqSel.selectedOptions[0] : null;
+    const freqLabel = optSel ? optSel.text.toLowerCase() : 'cada 8 hrs';
+    const cadaHoras = optSel ? (parseFloat(optSel.getAttribute('data-horas')) || 8) : 8;
+    const dias = parseFloat(document.getElementById('pedDias').value) || 7;
+    const resDiv = document.getElementById('pedResultadoTexto');
+    if (mlPorToma <= 0) { ultimaDosisMlCalculada = 0; resDiv.innerHTML = 'Ingresa los <strong>mililitros (ml)</strong> por toma.'; return; }
+
+    ultimaDosisMlCalculada = mlPorToma;
+    const mlTotalesTratamiento = mlPorToma * (24 / cadaHoras) * dias;
+    const sku = document.getElementById('pedMedInput').value.split('|')[0].trim();
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    let infoFrascos = '';
+    if (prod) {
+      const mlPorFrasco = prod.unidadesPorCaja || 60;
+      const frascos = Math.max(1, Math.ceil(mlTotalesTratamiento / mlPorFrasco));
+      infoFrascos = ` • Frasco: <strong>${mlPorFrasco} ml</strong> → Requiere <strong>${frascos} frasco(s)</strong> (Stock: ${prod.stock})`;
+    }
+    resDiv.innerHTML = `📊 Esquema: <span style="background:#dcfce7; padding:2px 8px; border-radius:4px; color:#14532d; font-size:0.9rem;">${mlPorToma} ml ${freqLabel}</span> • Volumen total (${dias} días): <strong>${mlTotalesTratamiento.toFixed(1)} ml</strong>${infoFrascos}`;
+  }
+
+  function agregarCalculadoPediatricaAReceta() {
+    const medVal = document.getElementById('pedMedInput').value.trim();
+    if (!medVal) return alert('Selecciona o escribe primero un medicamento líquido.');
+    calcularDosisPediatrica();
+    if (ultimaDosisMlCalculada <= 0) return alert('Verifica los mililitros por toma.');
+
+    const freqVal = document.getElementById('pedFreq').value;
+    const diasVal = document.getElementById('pedDias').value || 7;
+    let filaDestino = null;
+    document.querySelectorAll('#tbodyReceta tr').forEach(tr => { if (!filaDestino && !tr.querySelector('.rec-med').value.trim()) filaDestino = tr; });
+    if (!filaDestino) { agregarFilaReceta(); const todas = document.querySelectorAll('#tbodyReceta tr'); filaDestino = todas[todas.length - 1]; }
+
+    filaDestino.querySelector('.rec-med').value = medVal;
+    filaDestino.querySelector('.rec-dosis').value = ultimaDosisMlCalculada;
+    filaDestino.querySelector('.rec-freq').value = freqVal;
+    filaDestino.querySelector('.rec-dias').value = diasVal;
+    recalcularFilaReceta(filaDestino.querySelector('.rec-med'));
+    if (filaDestino.querySelector('.rec-unidad')) filaDestino.querySelector('.rec-unidad').value = 'ml';
+
+    document.getElementById('pedMedInput').value = '';
+    document.getElementById('pedResultadoTexto').textContent = '✅ Medicamento líquido agregado a la receta.';
+  }
+
+  function insertarIndicacionRapida(clave) {
+    const textarea = document.getElementById('recetaIndicaciones');
+    const textoNuevo = PLANTILLAS_INDICACIONES[clave];
+    if (!textarea || !textoNuevo) return;
+    if (textarea.value.includes(textoNuevo)) { textarea.focus(); return; }
+    textarea.value = textarea.value.trim() ? (textarea.value.trim() + '\n' + textoNuevo) : textoNuevo;
+    textarea.focus();
+  }
+
+  function guardarConsulta() {
+    const pacienteNombre = document.getElementById('pacNombre').value.trim();
+    if (!pacienteNombre) return alert('Ingresa el nombre del paciente.');
+
+    const items = [];
+    document.querySelectorAll('#tbodyReceta tr').forEach(tr => {
+      const medVal = tr.querySelector('.rec-med').value.trim();
+      if (!medVal) return;
+      const partes = medVal.split('|');
+      const tieneSku = partes.length > 1 && (DB.catalogo || []).some(c => c.sku === partes[0].trim());
+      const sku = tieneSku ? partes[0].trim() : 'EXTERNO';
+      const nombre = tieneSku ? partes[1].trim() : medVal;
+      const dosis = tr.querySelector('.rec-dosis').value;
+      const unidad = tr.querySelector('.rec-unidad') ? tr.querySelector('.rec-unidad').value : '';
+      const freqSel = tr.querySelector('.rec-freq');
+      const optSel = freqSel.selectedOptions[0];
+      const tipoFreq = optSel ? (optSel.getAttribute('data-tipo') || 'HORAS') : 'HORAS';
+      const freqText = optSel ? optSel.text : '';
+      const dias = tr.querySelector('.rec-dias').value;
+      const cajas = Number(tr.querySelector('.rec-cajas').value || 1);
+      const posologiaStr = (tipoFreq === 'UNICA') ? `Tomar/aplicar ${dosis} ${unidad} — ${freqText}` : `Tomar/aplicar ${dosis} ${unidad} ${freqText.toLowerCase()} por ${dias} días`;
+      items.push({ sku, nombre, cajas, posologia: posologiaStr, esExterno: !tieneSku });
+    });
+
+    const payload = {
+      idConsultaEditar: idConsultaEnEdicion,
+      medicoNombre: USUARIO_ACTUAL.nombre,
+      idPaciente: document.getElementById('pacId').value,
+      pacienteNombre,
+      edad: document.getElementById('pacEdad').value,
+      telefono: document.getElementById('pacTelefono').value,
+      domicilio: document.getElementById('pacDomicilio').value,
+      alergias: document.getElementById('pacAlergias').value,
+      cronicos: document.getElementById('pacCronicos').value,
+      peso: document.getElementById('svPeso').value,
+      talla: document.getElementById('svTalla').value,
+      temp: document.getElementById('svTemp').value,
+      ta: document.getElementById('svTa').value,
+      fc: document.getElementById('svFc').value,
+      glucosa: document.getElementById('svGlucosa').value,
+      diagnostico: document.getElementById('diagnosticoCie').value,
+      notaClinica: document.getElementById('notaClinicaPrivada').value.trim(),
+      indicaciones: document.getElementById('recetaIndicaciones').value.trim(),
+      items
+    };
+
+    mostrarLoader(idConsultaEnEdicion ? '💾 Actualizando receta en caja...' : '💾 Guardando consulta...');
+    google.script.run
+      .withSuccessHandler(res => {
+        ocultarLoader();
+        if (!res || !res.ok) return alert(res ? res.mensaje : 'Error al guardar la consulta.');
+        DB = res.datos;
+        guardarCacheLocal();
+        renderOrdenesPendientes();
+        renderSuive();
+        alert(res.editada ? `✅ Receta ${res.idConsulta} actualizada en POS Caja.` : `✅ Consulta ${res.idConsulta} guardada y enviada a Caja.`);
+        limpiarConsulta();
+      })
+      .withFailureHandler(err => {
+        ocultarLoader();
+        alert('Error al guardar consulta: ' + (err && err.message ? err.message : err));
+      })
+      .guardarConsultaWebApp(payload);
+  }
+
+  function limpiarConsulta() {
+    idConsultaEnEdicion = '';
+    document.getElementById('bannerEdicionReceta').style.display = 'none';
+    document.getElementById('btnGuardarConsultaPrincipal').textContent = '💾 Guardar Consulta y Enviar a Caja';
+    ['pacNombre','pacId','pacEdad','pacTelefono','pacDomicilio','svPeso','svTalla','svImc','svTemp','svTa','svFc','svGlucosa','diagnosticoCie','notaClinicaPrivada','pedMedInput','recetaIndicaciones'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
+    document.getElementById('pacAlergias').value = 'Ninguna conocida';
+    document.getElementById('pacCronicos').value = 'Ninguno';
+    document.getElementById('panelHistorialPaciente').classList.remove('show');
+    evaluarBannerAlergias();
+    document.getElementById('tbodyReceta').innerHTML = '';
+    agregarFilaReceta();
+  }
+
+  function renderHtmlTicketTermico(datosTicket) {
+    const filas = (datosTicket.items || []).map(it =>
+      `<tr><td style="padding:3px 0;">${it.cantidad}x ${it.nombre}</td><td style="padding:3px 0; text-align:right;">$${(Number(it.precio) * Number(it.cantidad)).toFixed(2)}</td></tr>`
+    ).join('');
+    const cuerpoDetalle = filas
+      ? `<table style="width:100%; border-collapse:collapse; border-top:1px dashed #000; border-bottom:1px dashed #000; margin-bottom:6px;"><tbody>${filas}</tbody></table>`
+      : `<div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:6px 0; margin-bottom:6px;">${datosTicket.detalle || ''}</div>`;
+
+    document.getElementById('area-impresion').innerHTML = `
+      <div style="width:76mm; padding:6px; font-family:'Courier New', monospace; font-size:11px; color:#000;">
+        <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+          <strong style="font-size:13px;">${(CLINICA_ACTUAL.Nombre_Clinica || 'MEDCORE OS - GRUPO OSUNA SEPÚLVEDA').toUpperCase()}</strong><br>
+          ${CLINICA_ACTUAL.Direccion || ''}<br>
+          Tel: ${CLINICA_ACTUAL.Telefonos || ''}
+        </div>
+        <div style="margin-bottom:6px;">
+          <strong>Folio:</strong> ${datosTicket.folio}<br>
+          <strong>Fecha:</strong> ${datosTicket.fecha}<br>
+          <strong>Paciente:</strong> ${datosTicket.paciente}<br>
+          <strong>Atendió:</strong> ${datosTicket.atendio || USUARIO_ACTUAL.nombre}<br>
+          <strong>Pago:</strong> ${datosTicket.metodo}
+        </div>
+        ${cuerpoDetalle}
+        <div style="text-align:right; font-size:12px;">
+          <strong>TOTAL: $${Number(datosTicket.total || 0).toFixed(2)}</strong><br>
+          Recibido: $${Number(datosTicket.recibido || datosTicket.total || 0).toFixed(2)}<br>
+          Cambio: $${Number(datosTicket.cambio || 0).toFixed(2)}
+        </div>
+        <div style="text-align:center; margin-top:10px; font-size:10px;">¡Gracias por su preferencia!</div>
+      </div>
+    `;
+    window.print();
+  }
+
+  function imprimirTicketTermico() {
+    if (carritoPOS.length > 0) {
+      const total = carritoPOS.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
+      const recibido = parseFloat(document.getElementById('posRecibido').value) || total;
+      renderHtmlTicketTermico({
+        folio: 'VISTA-PREVIA', fecha: new Date().toLocaleString('es-MX'),
+        paciente: document.getElementById('posPaciente').value || 'Público General',
+        atendio: USUARIO_ACTUAL.nombre, metodo: document.getElementById('posMetodoPago').value,
+        items: carritoPOS, total, recibido, cambio: Math.max(0, recibido - total)
+      });
+    } else if (ultimoTicketCobrado) {
+      renderHtmlTicketTermico(ultimoTicketCobrado);
+    } else {
+      alert('No hay productos en caja ni un cobro reciente para imprimir.');
+    }
+  }
+
+  function reimprimirTicketHoy(idx) {
+    const t = (DB.ticketsHoy || [])[idx];
+    if (!t) return;
+    renderHtmlTicketTermico({ folio: t.folio, fecha: t.fecha, paciente: t.paciente, atendio: t.medico || USUARIO_ACTUAL.nombre, metodo: t.metodo, detalle: t.detalle, total: t.total, recibido: t.recibido, cambio: t.cambio });
+  }
+
+  function toggleVisibilidadRecetasPOS() {
+    listaRecetasPOSVisible = !listaRecetasPOSVisible;
+    const cont = document.getElementById('contenedorOrdenesPendientes');
+    const btn = document.getElementById('btnToggleListaRecetas');
+    if (listaRecetasPOSVisible) { cont.style.display = 'block'; btn.textContent = '👁️ Ocultar Lista'; }
+    else { cont.style.display = 'none'; btn.textContent = '👁️ Mostrar Lista (' + (DB.ordenesPendientes || []).length + ')'; }
+  }
+
+  function toggleTicketsHoy() {
+    ticketsHoyVisible = !ticketsHoyVisible;
+    const cont = document.getElementById('contenedorTicketsHoy');
+    if (cont) cont.style.display = ticketsHoyVisible ? 'block' : 'none';
+  }
+
+  function renderTicketsHoy() {
+    const lista = DB.ticketsHoy || [];
+    document.getElementById('countTicketsHoy').textContent = lista.length;
+    const tbody = document.getElementById('tbodyTicketsHoy');
+    if (lista.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="color:#64748b; text-align:center;">Aún no hay tickets cobrados hoy.</td></tr>'; return; }
+    tbody.innerHTML = lista.map((t, idx) => `
+      <tr>
+        <td><strong>${t.folio}</strong></td><td>${t.fecha}</td><td>${t.paciente}</td>
+        <td style="font-size:0.8rem; max-width:340px;">${t.detalle}</td><td>${t.metodo}</td>
+        <td><strong>$${Number(t.total || 0).toFixed(2)}</strong></td>
+        <td><button type="button" class="btn btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="reimprimirTicketHoy(${idx})">🧾 Reimprimir</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function renderOrdenesPendientes() {
+    const pendientes = DB.ordenesPendientes || [];
+    const surtidas = (DB.historialConsultas || []).filter(h => h.estatusFarmacia === 'SURTIDA' || h.estatusFarmacia === 'NO_SURTIDA_CERRADA');
+    document.getElementById('badgeOrdenes').textContent = pendientes.length;
+
+    const filtro = document.getElementById('filtroEstatusRecetasPOS') ? document.getElementById('filtroEstatusRecetasPOS').value : 'PENDIENTES';
+    const textoBusqueda = document.getElementById('buscadorRecetasPOS') ? document.getElementById('buscadorRecetasPOS').value.trim().toLowerCase() : '';
+    const subtitulo = document.getElementById('subtituloFiltroRecetas');
+    const cont = document.getElementById('contenedorOrdenesPendientes');
+    const btnLimpiarTodo = document.getElementById('btnLimpiarTodasRecetas');
+
+    if (filtro === 'PENDIENTES') {
+      const pendientesFiltradas = pendientes.map((ord, idxOriginal) => ({ ord, idxOriginal })).filter(({ ord }) => !textoBusqueda || `${ord.paciente || ''} ${ord.medico || ''} ${ord.idConsulta || ''}`.toLowerCase().includes(textoBusqueda));
+      if (subtitulo) subtitulo.textContent = textoBusqueda ? `Coincidencias: ${pendientesFiltradas.length} de ${pendientes.length}` : `Pendientes: ${pendientes.length}`;
+      if (pendientesFiltradas.length === 0) {
+        if (btnLimpiarTodo) btnLimpiarTodo.style.display = 'none';
+        cont.innerHTML = '<p style="color:#64748b; margin:0;">No hay recetas pendientes por surtir.</p>';
+        return;
+      }
+      if (btnLimpiarTodo) { btnLimpiarTodo.style.display = 'inline-flex'; btnLimpiarTodo.textContent = `🧹 Limpiar No Surtidas (${pendientes.length})`; }
+      cont.innerHTML = pendientesFiltradas.map(({ ord, idxOriginal }) => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#fff;">
+          <div>
+            <strong>${ord.paciente}</strong> <span class="pill pill-pronto">NO SURTIDA</span>
+            <span style="color:#64748b; font-size:0.84rem;">(${ord.idConsulta} • ${ord.fecha || ''} • ${ord.medico})</span><br>
+            <span style="font-size:0.85rem; color:var(--teal);">Dx: ${ord.diagnostico || 'Sin especificar'}</span><br>
+            <span style="font-size:0.8rem; color:#475569;">${ord.detalle || ''}</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-primary" onclick="cargarOrdenEnPOS(${idxOriginal})">Cargar en Caja (${(ord.items || []).length} ítems)</button>
+            <button type="button" class="btn-danger-sm" onclick="descartarRecetaNoSurtida('${ord.idConsulta}')">✕ No Surtida</button>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    if (btnLimpiarTodo) btnLimpiarTodo.style.display = 'none';
+    const baseLista = (filtro === 'SURTIDAS') ? surtidas : [...pendientes.map(p => ({ idConsulta: p.idConsulta, fecha: p.fecha, medico: p.medico, paciente: p.paciente, estatusFarmacia: p.estatus, tratamiento: p.detalle })), ...surtidas];
+    const listaFiltrada = baseLista.filter(r => !textoBusqueda || `${r.paciente || ''} ${r.medico || ''} ${r.idConsulta || ''}`.toLowerCase().includes(textoBusqueda)).slice(0, 25);
+    if (subtitulo) subtitulo.textContent = `${filtro} (${listaFiltrada.length})`;
+    cont.innerHTML = listaFiltrada.length === 0 ? '<p style="color:#64748b; margin:0;">Sin registros.</p>' : listaFiltrada.map(r => `
+      <div style="border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; margin-bottom:8px; background:#f8fafc;">
+        <div><strong>${r.paciente}</strong> <span class="pill pill-vigente">${r.estatusFarmacia}</span> <span style="color:#64748b; font-size:0.82rem;">(${r.idConsulta} • ${r.fecha} • ${r.medico})</span></div>
+        <div style="font-size:0.8rem; color:#475569; margin-top:4px;">${r.tratamiento || ''}</div>
+      </div>
+    `).join('');
+  }
+
+  function obtenerConsultaDeCatalogoPorMedico(nombreMedico) {
+    const catalogo = DB.catalogo || [];
+    const med = (DB.medicos || []).find(m => String(m.nombre || '').trim().toLowerCase() === String(nombreMedico || '').trim().toLowerCase());
+    if (med && med.skuConsulta) {
+      const prodExacto = catalogo.find(c => String(c.sku || '').trim().toUpperCase() === med.skuConsulta.toUpperCase());
+      if (prodExacto) return prodExacto;
+    }
+    return catalogo.find(c => String(c.sku || '').startsWith('CONS-')) || null;
+  }
+
+  function cargarOrdenEnPOS(idx) {
+    const ord = (DB.ordenesPendientes || [])[idx];
+    if (!ord) return;
+    consultaActivaPOS = ord.idConsulta;
+    medicoOrigenPOS = ord.medico;
+    document.getElementById('posConsultaRef').textContent = `Receta: ${ord.idConsulta} (${ord.medico})`;
+    document.getElementById('posPaciente').value = ord.paciente;
+    carritoPOS = [];
+
+    if (ord.estatus === 'NO_SURTIDA') {
+      const prodCons = obtenerConsultaDeCatalogoPorMedico(ord.medico);
+      if (prodCons) carritoPOS.push({ sku: prodCons.sku, nombre: prodCons.nombre, precio: prodCons.precio, cantidad: 1, esAntibiotico: false });
+    }
+    (ord.items || []).forEach(it => {
+      const prod = (DB.catalogo || []).find(c => c.sku === it.sku);
+      if (prod) carritoPOS.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: Number(it.cajas || 1), esAntibiotico: prod.esAntibiotico });
+    });
+    renderCarritoPOS();
+  }
+
+  function descartarRecetaNoSurtida(idConsulta) {
+    if (!confirm('¿Marcar esta receta como NO SURTIDA (cerrada)?')) return;
+    ejecutarLimpiezaRecetasPOS([idConsulta]);
+  }
+
+  function limpiarTodasRecetasNoSurtidas() {
+    const pendientes = DB.ordenesPendientes || [];
+    if (pendientes.length === 0) return;
+    if (!confirm(`¿Cerrar y limpiar las ${pendientes.length} recetas no surtidas?`)) return;
+    ejecutarLimpiezaRecetasPOS(pendientes.map(o => o.idConsulta));
+  }
+
+  function ejecutarLimpiezaRecetasPOS(listaIds) {
+    mostrarLoader('🧹 Actualizando estatus...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      renderOrdenesPendientes();
+    }).limpiarRecetasNoSurtidasWebApp(listaIds, USUARIO_ACTUAL ? USUARIO_ACTUAL.nombre : 'Recepción');
+  }
+
+  function limpiarTicketPOS() {
+    carritoPOS = [];
+    consultaActivaPOS = 'MOSTRADOR';
+    medicoOrigenPOS = '';
+    document.getElementById('posConsultaRef').textContent = 'Venta Directa / Mostrador';
+    document.getElementById('posPaciente').value = 'Público General';
+    renderCarritoPOS();
+  }
+
+  function agregarItemPOSDesdeBuscador() {
+    const input = document.getElementById('posBuscador');
+    const sku = input.value.split('|')[0].trim();
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    input.value = '';
+    if (!prod) return;
+    const existente = carritoPOS.find(i => i.sku === prod.sku);
+    if (existente) existente.cantidad++;
+    else carritoPOS.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: 1, esAntibiotico: prod.esAntibiotico });
+    renderCarritoPOS();
+  }
+
+  function alSeleccionarMedCalcPOS() {
+    const sku = document.getElementById('posCalcMed').value.split('|')[0].trim();
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    const selUnidad = document.getElementById('posCalcUnidad');
+    if (prod && selUnidad) {
+      const pres = (prod.presentacion || '').toLowerCase();
+      if (pres.includes('gota')) selUnidad.value = 'gota(s)';
+      else if (pres.includes('suspension') || pres.includes('suspensión') || pres.includes('jarabe')) selUnidad.value = 'ml';
+      else if (pres.includes('cápsula') || pres.includes('capsula')) selUnidad.value = 'cápsula(s)';
+      else selUnidad.value = 'tableta(s)';
+    }
+    calcularCajasPOS();
+  }
+
+  function calcularCajasPOS() {
+    const sku = document.getElementById('posCalcMed').value.split('|')[0].trim();
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    const detalleDiv = document.getElementById('posCalcDetalleTexto');
+    if (!prod) { detalleDiv.textContent = ''; return; }
+
+    const freqSel = document.getElementById('posCalcFreq');
+    const optSel = freqSel ? freqSel.selectedOptions[0] : null;
+    const tipoFreq = optSel ? (optSel.getAttribute('data-tipo') || 'HORAS') : 'HORAS';
+    const cadaHoras = optSel ? (parseFloat(optSel.getAttribute('data-horas')) || 8) : 8;
+    const diasInput = document.getElementById('posCalcDias');
+    const dosis = parseFloat(document.getElementById('posCalcDosis').value) || 1;
+    const unidad = document.getElementById('posCalcUnidad').value;
+    const contenidoPorCaja = prod.unidadesPorCaja || 1;
+    const dosisEfectiva = (unidad === 'gota(s)') ? (dosis / 20) : dosis;
+
+    let cajas = 1;
+    if (tipoFreq === 'UNICA') {
+      diasInput.disabled = true;
+      cajas = Math.max(1, Math.ceil(dosisEfectiva / contenidoPorCaja));
+    } else {
+      diasInput.disabled = false;
+      const dias = parseFloat(diasInput.value) || 1;
+      cajas = Math.max(1, Math.ceil((dosisEfectiva * (24 / cadaHoras) * dias) / contenidoPorCaja));
+    }
+    document.getElementById('posCalcCajas').value = cajas;
+    detalleDiv.innerHTML = `Presentación: <strong>${prod.presentacion || 'Caja'} (${contenidoPorCaja})</strong> → <strong>${cajas} caja/frasco(s)</strong> (Stock disp: ${prod.stock})`;
+  }
+
+  function agregarCalculadoAPOS() {
+    const sku = document.getElementById('posCalcMed').value.split('|')[0].trim();
+    const prod = (DB.catalogo || []).find(c => c.sku === sku);
+    if (!prod) return alert('Selecciona un medicamento válido.');
+    const cajas = Number(document.getElementById('posCalcCajas').value || 1);
+    const existente = carritoPOS.find(i => i.sku === prod.sku);
+    if (existente) existente.cantidad += cajas;
+    else carritoPOS.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: cajas, esAntibiotico: prod.esAntibiotico });
+    renderCarritoPOS();
+    document.getElementById('posCalcMed').value = '';
+    document.getElementById('posCalcDetalleTexto').textContent = '';
+  }
+
+  function renderCarritoPOS() {
+    const tbody = document.getElementById('tbodyPOS');
+    let total = 0;
+    tbody.innerHTML = carritoPOS.map((item, idx) => {
+      const sub = item.precio * item.cantidad;
+      total += sub;
+      return `<tr><td>${item.sku}</td><td>${item.nombre}</td><td>${item.esAntibiotico ? '<span class="pill pill-ab">Antibiótico</span>' : 'Estándar'}</td><td>$${Number(item.precio || 0).toFixed(2)}</td><td><input type="number" min="1" value="${item.cantidad}" style="width:70px;" onchange="carritoPOS[${idx}].cantidad=Number(this.value); renderCarritoPOS();"></td><td><strong>$${sub.toFixed(2)}</strong></td><td><button type="button" class="btn-danger-sm" onclick="carritoPOS.splice(${idx},1); renderCarritoPOS();">X</button></td></tr>`;
+    }).join('');
+    document.getElementById('posTotalTexto').textContent = '$' + total.toFixed(2);
+    document.getElementById('posRecibido').value = total;
+    calcularCambioPOS();
+  }
+
+  function calcularCambioPOS() {
+    const total = carritoPOS.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
+    const recibido = parseFloat(document.getElementById('posRecibido').value) || 0;
+    document.getElementById('posCambioTexto').textContent = '$' + Math.max(0, recibido - total).toFixed(2);
+  }
+
+  function cobrarVentaPOS() {
+    if (carritoPOS.length === 0) return alert('Agrega al menos un producto o consulta al ticket.');
+    const faltantes = [];
+    carritoPOS.forEach(item => {
+      if (String(item.sku).startsWith('CONS-') || String(item.sku).startsWith('SERV-')) return;
+      const prod = (DB.catalogo || []).find(c => c.sku === item.sku);
+      const stockDisp = prod ? Number(prod.stock || 0) : 0;
+      if (Number(item.cantidad) > stockDisp) faltantes.push(`• ${item.nombre}: solicitas ${item.cantidad}, disponibles ${stockDisp}`);
+    });
+    if (faltantes.length > 0) return alert(`⚠️ STOCK INSUFICIENTE:\n\n${faltantes.join('\n')}`);
+
+    const total = carritoPOS.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
+    const recibido = parseFloat(document.getElementById('posRecibido').value) || total;
+    const cambio = Math.max(0, recibido - total);
+    const itemsCopia = JSON.parse(JSON.stringify(carritoPOS));
+    const venta = { idConsulta: consultaActivaPOS, medicoOrigen: medicoOrigenPOS || USUARIO_ACTUAL.nombre, cajero: USUARIO_ACTUAL.nombre, paciente: document.getElementById('posPaciente').value, metodoPago: document.getElementById('posMetodoPago').value, total, recibido, cambio, items: itemsCopia };
+
+    mostrarLoader('💳 Procesando cobro...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      if (!res || !res.ok) return alert(res ? res.mensaje : 'No se pudo completar el cobro.');
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+      ultimoTicketCobrado = { folio: res.folioTicket, fecha: res.fechaTicket, paciente: venta.paciente, atendio: USUARIO_ACTUAL.nombre, metodo: venta.metodoPago, items: itemsCopia, total, recibido, cambio };
+      limpiarTicketPOS();
+      alert(`✅ Venta cobrada.\nFolio: ${res.folioTicket}`);
+    }).procesarCobroPOSWebApp(venta);
+  }
+
+  function ejecutarCierreTurno500() {
+    const esperado = Number((DB.cajaResumen || {}).efectivoEsperadoEnCaja || 0);
+    const retiro = Math.max(0, esperado - 500);
+    if (!confirm(`🔒 CIERRE DE TURNO:\n\n• Efectivo en cajón: $${esperado.toFixed(2)}\n• Efectivo a retirar: $${retiro.toFixed(2)}\n• Fondo que queda en caja: $500.00\n\n¿Confirmar cierre?`)) return;
+
+    mostrarLoader('🔒 Procesando cierre de turno...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      renderResumenCaja();
+      alert(`✅ Turno cerrado. Se retiraron $${Number(res.retiroRealizado).toFixed(2)} y quedó fondo de $500.00.`);
+    }).cerrarTurnoConFondo500WebApp(USUARIO_ACTUAL ? USUARIO_ACTUAL.nombre : 'Recepción');
+  }
+
+  function guardarMovimientoCaja() {
+    const concepto = document.getElementById('movConcepto').value.trim();
+    const monto = Number(document.getElementById('movMonto').value || 0);
+    if (!concepto || monto <= 0) return alert('Ingresa concepto y monto válido.');
+    const mov = { tipo: document.getElementById('movTipo').value, concepto, monto, responsable: USUARIO_ACTUAL.nombre };
+
+    mostrarLoader('Registrando movimiento...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      renderResumenCaja();
+      document.getElementById('movConcepto').value = '';
+      document.getElementById('movMonto').value = '';
+      alert(`✅ Movimiento ${res.idMov} registrado.`);
+    }).registrarMovimientoCajaWebApp(mov);
+  }
+
+  function renderResumenCaja() {
+    const r = DB.cajaResumen || {};
+    document.getElementById('kpiFondo').textContent = '$' + Number(r.fondoInicial || 0).toFixed(2);
+    document.getElementById('kpiEfectivo').textContent = '$' + Number(r.ventasEfectivo || 0).toFixed(2);
+    document.getElementById('kpiRetiros').textContent = '$' + Number(r.retirosYGastos || 0).toFixed(2);
+    document.getElementById('kpiEsperado').textContent = '$' + Number(r.efectivoEsperadoEnCaja || 0).toFixed(2);
+  }
+
+  function autocompletarTelCita() {
+    const val = document.getElementById('citaPaciente').value.trim().toLowerCase();
+    const pac = (DB.pacientes || []).find(p => String(p.nombre || '').toLowerCase() === val);
+    if (pac && pac.telefono) document.getElementById('citaTelefono').value = pac.telefono;
+  }
+
+  function agendarCita() {
+    const paciente = document.getElementById('citaPaciente').value.trim();
+    const fecha = document.getElementById('citaFecha').value;
+    const hora = document.getElementById('citaHora').value;
+    if (!paciente || !fecha || !hora) return alert('Completa paciente, fecha y hora.');
+    const citaObj = { paciente, telefono: document.getElementById('citaTelefono').value.trim(), especialista: document.getElementById('citaEspecialista').value, fecha, hora, servicio: document.getElementById('citaServicio').value.trim() || 'Consulta' };
+
+    mostrarLoader('📅 Agendando cita...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      renderAgenda();
+      document.getElementById('citaPaciente').value = '';
+      document.getElementById('citaTelefono').value = '';
+      document.getElementById('citaServicio').value = '';
+      alert(`✅ Cita ${res.idCita} agendada.`);
+    }).agendarCitaWebApp(citaObj);
+  }
+
+  function cambiarEstatusCita(idCita, nuevoEstatus) {
+    google.script.run.withSuccessHandler(res => { DB.citas = res.citas; guardarCacheLocal(); renderAgenda(); }).actualizarEstatusCitaWebApp(idCita, nuevoEstatus);
+  }
+
+  function renderAgenda() {
+    document.getElementById('tbodyAgenda').innerHTML = (DB.citas || []).map(c => {
+      const telLimpio = String(c.telefono || '').replace(/\D/g, '');
+      const msg = encodeURIComponent(`Hola ${c.paciente}, te confirmamos tu cita en ${CLINICA_ACTUAL.Nombre_Clinica || 'MedCore OS - Grupo Osuna Sepúlveda'} (${CLINICA_ACTUAL.Direccion || ''}) el ${c.fecha} a las ${c.hora} con ${c.especialista}.`);
+      const btnWa = telLimpio ? `<a class="btn btn-wa" href="https://wa.me/52${telLimpio}?text=${msg}" target="_blank">📲 WhatsApp</a>` : '<span style="color:#94a3b8;">Sin tel.</span>';
+      return `<tr><td><strong>${c.fecha}</strong><br><span style="color:var(--teal);">${c.hora} hrs</span></td><td>${c.paciente}</td><td>${c.especialista}</td><td>${c.servicio}</td><td><select style="padding:5px; font-size:0.82rem;" onchange="cambiarEstatusCita('${c.idCita}', this.value)"><option value="Confirmada" ${c.estatus==='Confirmada'?'selected':''}>Confirmada</option><option value="Pendiente" ${c.estatus==='Pendiente'?'selected':''}>Pendiente</option><option value="Atendida" ${c.estatus==='Atendida'?'selected':''}>Atendida</option><option value="Cancelada" ${c.estatus==='Cancelada'?'selected':''}>Cancelada</option></select></td><td>${btnWa}</td></tr>`;
+    }).join('');
+  }
+
+  function guardarNuevoLote() {
+    const partes = document.getElementById('loteProductoInput').value.split('|');
+    const sku = partes[0].trim();
+    const producto = partes[1] ? partes[1].trim() : '';
+    const numeroLote = document.getElementById('loteNumero').value.trim();
+    const fechaCaducidad = document.getElementById('loteCaducidad').value;
+    const cantidad = Number(document.getElementById('loteCantidad').value || 0);
+    if (!sku || !producto || !numeroLote || !fechaCaducidad || cantidad <= 0) return alert('Completa todos los campos del lote.');
+    const loteObj = { sku, producto, numeroLote, fechaCaducidad, cantidad };
+
+    mostrarLoader('📦 Registrando lote...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+      document.getElementById('loteProductoInput').value = '';
+      document.getElementById('loteNumero').value = '';
+      alert(`✅ Lote ${res.idLote} registrado.`);
+    }).registrarNuevoLoteWebApp(loteObj);
+  }
+
+  function recalcularStockDesdeLotesUI() {
+    mostrarLoader('🔄 Recalculando existencias...');
+    google.script.run.withSuccessHandler(res => {
+      ocultarLoader();
+      DB = res.datos;
+      guardarCacheLocal();
+      inicializarVistas();
+      alert(`✅ Stock recalculado en ${res.actualizados} productos.`);
+    }).sincronizarStockDesdeLotesWebApp();
+  }
+
+  function renderLotes() {
+    document.getElementById('tbodyLotes').innerHTML = (DB.lotes || []).map(l => {
+      const est = String(l.estatus || 'VIGENTE');
+      let clase = 'pill-vigente';
+      if (est.includes('CADUCADO') || est.includes('AGOTADO')) clase = 'pill-caducado';
+      else if (est.includes('PRONTO')) clase = 'pill-pronto';
+      else if (est.includes('PRECAUCIÓN')) clase = 'pill-precaucion';
+      return `<tr><td><strong>${l.idLote}</strong></td><td>${l.sku}</td><td>${l.producto}</td><td>${l.lote}</td><td>${l.caducidad}</td><td><strong>${l.stock}</strong></td><td>${l.dias} d</td><td><span class="pill ${clase}">${est}</span></td></tr>`;
+    }).join('');
+  }
+
+  function renderAntibioticos() {
+    document.getElementById('tbodyAntibioticos').innerHTML = (DB.antibioticos || []).map(a => `<tr><td>${a.fecha}</td><td><strong>${a.ticket}</strong></td><td>${a.medicamento}</td><td>${a.lote}</td><td>${a.cantidad}</td><td>${a.medico}</td><td>${a.cedula}</td><td>${a.paciente}</td><td style="font-size:0.8rem;">${a.domicilio || ''}</td></tr>`).join('');
+  }
+
+  function renderSuive() {
+    document.getElementById('tbodySuive').innerHTML = (DB.suive || []).map(s => `<tr><td><strong>${s.semana}</strong></td><td><strong>${s.codigo}</strong></td><td>${s.diagnostico}</td><td>${s.categoria}</td><td><span class="pill pill-ab">${s.casos} caso(s)</span></td></tr>`).join('');
+  }
+</script>
+</body>
+</html>
